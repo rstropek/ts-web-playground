@@ -68,6 +68,9 @@ export function toChatMessages(messages: Message[]): ChatCompletionMessageParam[
             : {}),
         }];
       case "tool":
+        if (typeof message.content !== "string") {
+          throw new Error("Only text tool results are supported.");
+        }
         return [{
           role: "tool",
           content: message.content,

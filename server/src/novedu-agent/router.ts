@@ -1,4 +1,5 @@
-import { EventType, RunAgentInputSchema, type BaseEvent } from "@ag-ui/core";
+import { EventType, type BaseEvent } from "@ag-ui/core";
+import { RunAgentInputSchema } from "@ag-ui/core/schemas";
 import { EventEncoder } from "@ag-ui/encoder";
 import express from "express";
 import OpenAI from "openai";
