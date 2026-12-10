@@ -1,15 +1,3 @@
-<script src="https://www.google.com/recaptcha/api.js"></script>
-
-<script>
-  function onSubmit(token) {
-    document.getElementById("tan-login-form").submit();
-  }
-
-  function onSubmitAnonymously(token) {
-    document.getElementById("work-anonymously-form").submit();
-  }
-</script>
-
 <div>
   <h1 class="hero">Welcome to TypeScript Playground</h1>
 
@@ -38,8 +26,7 @@
       </p>
 
       <form method="post" action="/workAnonymously" id="work-anonymously-form">
-        <button class="g-recaptcha pr" data-sitekey="{{captchaKey}}" data-callback="onSubmitAnonymously"
-          data-action="workAnonymously">Work Anonymously</button>
+        <button type="submit" class="pr">Work Anonymously</button>
       </form>
     </div>
 
@@ -48,27 +35,32 @@
 
       <p>
         Use this option during exams or exercises where you can't access your school account.
-        You will get a TAN code from your teacher to login. Your user name is typically your school email address.
+        You will get a TAN code from your teacher to login.
       </p>
 
       <form method="post" action="/loginWithTan" id="tan-login-form">
         <div class="input-container">
-          <input type="text" name="user" id="user" autocomplete="email" class="input" required />
-          <span class="highlight"></span>
-          <span class="bar"></span>
-          <label for="user">User</label>
-        </div>
-
-        <div class="input-container">
-          <input type="text" name="tan" id="tan" autocomplete="off" class="input" required />
+          <input type="text" name="tan" id="tan" autocomplete="off" autocapitalize="characters" spellcheck="false" class="input" required />
           <span class="highlight"></span>
           <span class="bar"></span>
           <label for="tan">TAN</label>
         </div>
 
-        <button class="g-recaptcha pr" data-sitekey="{{captchaKey}}" data-callback="onSubmit"
-          data-action="loginWithTan">Login</button>
+        {{#if tanError}}
+        <p class="form-error" role="alert">{{tanError}}</p>
+        {{/if}}
+
+        <button type="submit" class="pr">Login</button>
       </form>
+
+      <script>
+        // A wrong TAN is answered only after a few seconds; avoid repeated clicks meanwhile.
+        document.getElementById("tan-login-form").addEventListener("submit", (e) => {
+          const button = e.target.querySelector("button");
+          button.disabled = true;
+          button.textContent = "Checking TAN…";
+        });
+      </script>
     </div>
 
     <div id="cat-picture" style="display: none;">

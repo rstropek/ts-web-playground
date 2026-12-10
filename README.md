@@ -17,7 +17,7 @@ remote exercise YAML ──> Monaco models ──> browser TypeScript compiler
                                                 │
 authenticated student ──> Express ──> GitHub repository (one commit/file)
 
-Azure Key Vault supplies Entra, Cosmos, Redis, reCAPTCHA, and GitHub secrets.
+Azure Key Vault supplies Entra, Cosmos, Redis, and GitHub secrets.
 Redis stores sessions; Cosmos DB stores users and exercise metadata, not the YAML.
 ```
 
@@ -111,8 +111,7 @@ The Azure identity must be able to read these Key Vault secrets:
 | `ENTRA-CLIENT-ID`, `ENTRA-CLIENT-SECRET`, `ENTRA-TENANT-ID` | Entra confidential client |
 | `ENTRA-ADMIN-GROUP-ID` | Teacher/admin authorization |
 | `COSMOS-URI`, `COSMOS-KEY` | Cosmos DB account; database `tsweb`, containers `Users` and `Exercises` are created if absent |
-| `REDIS-HOSTNAME`, `REDIS-KEY`, `REDIS-SECRET` | TLS Redis connection and Express session signing |
-| `RECAPTCHA-KEY`, `RECAPTCHA-SECRET` | Anonymous and TAN login protection |
+| `REDIS-HOSTNAME`, `REDIS-KEY`, `REDIS-SECRET` | TLS Redis connection and Express session signing; `REDIS-SECRET` also keys the TAN lookup hash, so rotating it invalidates unused TANs |
 | `GH-PAT` | Creating student repositories and committing saved files |
 
 ## Exercise format and lifecycle
@@ -170,7 +169,7 @@ For a quick end-to-end check, run the client and substitute the new raw URL in t
 - Console calls in the iframe are forwarded to the parent with `postMessage` and shown in the output pane.
 - The last compilation is cached by a content hash so an unchanged blob URL keeps browser breakpoints valid. The client uses SHA-256 when Web Crypto is available and falls back to FNV-1a on insecure contexts such as plain-HTTP LAN testing.
 - Anonymous users can save the current file to browser `localStorage`. Authenticated users with an assigned repository can save editable files through the server.
-- Admins manage users, one-time TANs, GitHub repository assignment/creation, exercises, and exercise visibility windows.
+- Admins manage users, one-time TANs (students log in with the TAN alone, e.g. during exams on school computers; wrong TANs are answered after 3–5 seconds and capped at 30 failed attempts per minute server-wide), GitHub repository assignment/creation, exercises, and exercise visibility windows.
 
 ## Build, deployment, and checks
 

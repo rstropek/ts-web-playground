@@ -6,7 +6,7 @@ import { createRepository } from "../helpers/github.js";
 import { isAuthenticated } from "../helpers/authHelper.js";
 import logger from "../helpers/logging.js";
 
-export function createUserRoutes(cosmosDb: Database, ghPat: string): express.Router {
+export function createUserRoutes(cosmosDb: Database, ghPat: string, tanKey: Buffer): express.Router {
   const router = express.Router();
 
   router.get("/", async (req, res) => {
@@ -38,7 +38,7 @@ export function createUserRoutes(cosmosDb: Database, ghPat: string): express.Rou
           }
         }
 
-        const users = await regenerateUserTans(cosmosDb, userIds);
+        const users = await regenerateUserTans(cosmosDb, tanKey, userIds);
         res.render("users-tans", { layout: 'tanLayout.hbs', users });
         break;
       default:

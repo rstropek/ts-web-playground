@@ -12,6 +12,7 @@ import { createProxyMiddleware } from 'http-proxy-middleware';
 
 import { ensureAdmin, ensureAuthenticated, ensureAuthenticatedWithoutRedirect, getConfidentialClientApplication } from "./helpers/authHelper.js";
 import { getSessionMiddleware } from "./helpers/sessionHelper.js";
+import { getTanKey } from "./helpers/tan.js";
 import logger from "./helpers/logging.js";
 import home from "./routes/home.js";
 import auth from "./routes/auth.js";
@@ -95,7 +96,13 @@ app.use(sessionMiddleware);
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-const authMiddleware = await auth(pca, cosmosDb, kvClient);
+const tanKey = await getTanKey(kvClient);
+if (!tanKey) {
+  logger.error("Failed to get TAN key");
+  process.exit(1);
+}
+
+const authMiddleware = await auth(pca, cosmosDb, kvClient, tanKey);
 if (!authMiddleware) {
   logger.error("Failed to get auth middleware");
   process.exit(1);
@@ -107,11 +114,11 @@ if (!ghPat || !ghPat.value) {
   process.exit(1);
 }
 
-app.use("/", await home(cosmosDb, kvClient));
+app.use("/", await home(cosmosDb));
 app.use("/", express.static(path.join(__dirname, 'public')));
 app.use("/", authMiddleware);
 app.use("/me", createMeRoute(cosmosDb));
-app.use("/users", ensureAuthenticated, ensureAdmin, createUserRoutes(cosmosDb, ghPat.value));
+app.use("/users", ensureAuthenticated, ensureAdmin, createUserRoutes(cosmosDb, ghPat.value, tanKey));
 app.use("/exercises", ensureAuthenticated, ensureAdmin, await exercises(cosmosDb, kvClient));
 app.use("/github", ensureAuthenticatedWithoutRedirect, await github(cosmosDb, kvClient));
 // A bare /playground/ is a directory request, and the client web app answers

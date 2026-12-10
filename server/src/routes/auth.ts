@@ -5,16 +5,10 @@ import logger from "../helpers/logging.js";
 import { Database } from "@azure/cosmos";
 import { getUserWithTan, storeLogin } from "../data/users.js";
 import * as kv from "@azure/keyvault-secrets";
+import { setTimeout } from "timers/promises";
+import { failedTanDelayMs, TanAttemptLimiter } from "../helpers/tan.js";
 
-type RecaptchaResponse = {
-  success: boolean;
-  challenge_ts: string;
-  hostname: string;
-  score: number;
-  action: string;
-};
-
-async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Database, kv: kv.SecretClient): Promise<express.Router | undefined> {
+async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Database, kv: kv.SecretClient, tanKey: Buffer): Promise<express.Router | undefined> {
   const router = express.Router();
 
   const entraAdminGroupId = await kv.getSecret("ENTRA-ADMIN-GROUP-ID");
@@ -23,11 +17,8 @@ async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Databas
     return;
   }
 
-  const recaptchaSecret = await kv.getSecret("RECAPTCHA-SECRET");
-  if (!recaptchaSecret || !recaptchaSecret.value) {
-    logger.error("Failed to get recaptcha secret");
-    process.exit(1);
-  }
+  // See helpers/tan.ts for why wrong TANs are delayed and capped.
+  const tanAttempts = new TanAttemptLimiter(30, 60 * 1000);
 
   router.get("/login", async (req, res) => {
     const authCodeUrlParameters = {
@@ -82,39 +73,22 @@ async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Databas
   });
 
   router.post("/loginWithTan", async (req, res) => {
-    const recaptcha_response = req.body["g-recaptcha-response"];
-
-    const recaptchaResult = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: `secret=${recaptchaSecret.value}&response=${recaptcha_response}`,
-    });
-
-    if (!recaptchaResult.ok) {
-      logger.error("Recaptcha request failed");
-      res.status(500).send("Recaptcha request failed");
+    const attempt = tanAttempts.tryAcquire();
+    if (attempt === undefined) {
+      logger.warn("Too many failed TAN attempts, rejecting TAN login");
+      await setTimeout(failedTanDelayMs());
+      res.redirect("/?tanError=busy");
       return;
     }
 
-    const result: RecaptchaResponse = await recaptchaResult.json();
-    const challenge_ts = new Date(result.challenge_ts);
-    const now = new Date();
-
-    if (!result.success || result.action !== "loginWithTan" || result.score < 0.5 || now.getTime() - challenge_ts.getTime() > 1000 * 60 * 5) {
-      logger.error("Recaptcha failed");
-      res.status(400).send("Recaptcha failed");
-      return;
-    }
-
-    const { user, tan } = req.body;
-
-    const loggedInUser = await getUserWithTan(cosmosDb, user, tan);
+    const loggedInUser = await getUserWithTan(cosmosDb, tanKey, String(req.body.tan ?? ""));
     if (!loggedInUser) {
-      res.redirect("/");
+      await setTimeout(failedTanDelayMs());
+      res.redirect("/?tanError=wrong");
       return;
     }
+
+    tanAttempts.release(attempt);
 
     req.session.userId = loggedInUser.userId;
     req.session.accountName = loggedInUser.accountName;
@@ -138,32 +112,6 @@ async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Databas
   });
 
   router.post("/workAnonymously", async (req, res) => {
-    const recaptcha_response = req.body["g-recaptcha-response"];
-
-    const recaptchaResult = await fetch("https://www.google.com/recaptcha/api/siteverify", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: `secret=${recaptchaSecret.value}&response=${recaptcha_response}`,
-    });
-
-    if (!recaptchaResult.ok) {
-      logger.error("Recaptcha request failed");
-      res.status(500).send("Recaptcha request failed");
-      return;
-    }
-
-    const result: RecaptchaResponse = await recaptchaResult.json();
-    const challenge_ts = new Date(result.challenge_ts);
-    const now = new Date();
-
-    if (!result.success || result.action !== "workAnonymously" || result.score < 0.5 || now.getTime() - challenge_ts.getTime() > 1000 * 60 * 5) {
-      logger.error("Recaptcha failed");
-      res.status(400).send("Recaptcha failed");
-      return;
-    }
-
     req.session.userId = "~~anonymous~~";
     req.session.accountName = "anonymous";
     req.session.firstName = "Anonymous";

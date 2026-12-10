@@ -3,16 +3,13 @@ import { ensureAuthenticated, isAuthenticated } from "../helpers/authHelper.js";
 import { Database } from "@azure/cosmos";
 import { getAllExercises } from "../data/exercises.js";
 import { ExerciseWithId } from "../data/model.js";
-import * as kv from "@azure/keyvault-secrets";
-import logger from "../helpers/logging.js";
 
-async function create(cosmosDb: Database, kv: kv.SecretClient): Promise<express.Router> {
-  const recaptchaKey = await kv.getSecret("RECAPTCHA-KEY");
-  if (!recaptchaKey || !recaptchaKey.value) {
-    logger.error("Failed to get recaptcha key");
-    process.exit(1);
-  }
+const tanErrorMessages: Record<string, string> = {
+  wrong: "This TAN is not valid. Please check it and try again, or ask your teacher.",
+  busy: "Too many failed login attempts. Please wait a minute and try again.",
+};
 
+async function create(cosmosDb: Database): Promise<express.Router> {
   const router = express.Router();
 
   router.get("/", (req, res) => {
@@ -20,7 +17,7 @@ async function create(cosmosDb: Database, kv: kv.SecretClient): Promise<express.
       return res.redirect("/main");
     }
 
-    res.render("home", { layout: 'homeLayout.hbs', captchaKey: recaptchaKey.value });
+    res.render("home", { layout: 'homeLayout.hbs', tanError: tanErrorMessages[String(req.query.tanError)] });
   });
 
   router.get("/main", ensureAuthenticated, async (req, res) => {

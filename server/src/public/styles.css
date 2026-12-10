@@ -119,8 +119,17 @@ h1.hero {
   grid-template-columns: 3fr 1fr;
   width: 80%;
 
-  &>button {
+  &>button,
+  &>.form-error {
     grid-column: 1 / -1;
+  }
+
+  &>.form-error {
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    color: var(--blocked-color);
+    background: var(--blocked-surface);
   }
 
   &>.input-container>.input {

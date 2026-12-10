@@ -2,7 +2,7 @@ import { Database, SqlQuerySpec } from "@azure/cosmos";
 import { Collections, getContainer } from "../helpers/cosmosHelper.js";
 import { UserMasterData, UserWithId } from "./model.js";
 import crypto from "crypto";
-import bcrypt from "bcrypt";
+import { generateTan, hashTan, isWellFormedTan, normalizeTan } from "../helpers/tan.js";
 
 export async function storeLogin(cosmosDb: Database, userData: UserMasterData): Promise<UserWithId> {
   let user = await getUserById(cosmosDb, userData.userId);
@@ -99,18 +99,6 @@ export async function updateUser(cosmosDb: Database, userData: UserWithId): Prom
   await container.items.upsert(userData);
 }
 
-export function generateUserTan(): string {
-  // Generate a random combination of 8 digits/characters.
-  // Avoids ambiguous characters like 0/O and 1/I/l.
-  const chars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-  let tan = "";
-  for (let i = 0; i < 8; i++) {
-    tan += chars.charAt(Math.floor(Math.random() * chars.length));
-  }
-
-  return tan;
-}
-
 export type RegenerateUserTansResult = {
   accountName: string;
   firstName: string;
@@ -118,19 +106,40 @@ export type RegenerateUserTansResult = {
   plainTan: string;
 }
 
-export async function regenerateUserTans(cosmosDb: Database, userIds: string[]): Promise<RegenerateUserTansResult[]> {
+async function isTanHashInUse(cosmosDb: Database, tanHash: string): Promise<boolean> {
+  const container = await getContainer(cosmosDb, Collections.Users);
+
+  const querySpec: SqlQuerySpec = {
+    query: `SELECT VALUE COUNT(1) FROM ${Collections.Users} u WHERE u.tanHash = @tanHash`,
+    parameters: [{ name: "@tanHash", value: tanHash }],
+  };
+  const items = await container.items.query<number>(querySpec).fetchAll();
+  return (items.resources[0] ?? 0) > 0;
+}
+
+export async function regenerateUserTans(cosmosDb: Database, tanKey: Buffer, userIds: string[]): Promise<RegenerateUserTansResult[]> {
   const container = await getContainer(cosmosDb, Collections.Users);
 
   const users: RegenerateUserTansResult[] = [];
+  const hashesInBatch = new Set<string>();
   for (const userId of userIds) {
     const user = await getUserById(cosmosDb, userId);
     if (!user) {
       continue;
     }
 
-    const tan = generateUserTan();
-    const salt = await bcrypt.genSalt(10);
-    user.tan = await bcrypt.hash(tan, salt);
+    // The TAN alone identifies the user, so it must be unique. Collisions are
+    // astronomically unlikely, but checking is cheap.
+    let tan: string;
+    let tanHash: string;
+    do {
+      tan = generateTan();
+      tanHash = hashTan(tan, tanKey);
+    } while (hashesInBatch.has(tanHash) || await isTanHashInUse(cosmosDb, tanHash));
+    hashesInBatch.add(tanHash);
+
+    user.tanHash = tanHash;
+    delete user.tan; // bcrypt hash from the old user-name-plus-TAN login
     await container.items.upsert(user);
     users.push({
       accountName: user.accountName,
@@ -143,27 +152,27 @@ export async function regenerateUserTans(cosmosDb: Database, userIds: string[]):
   return users;
 }
 
-export async function getUserWithTan(cosmosDb: Database, accountName: string, enteredTan: string): Promise<UserWithId | undefined> {
-  const container = await getContainer(cosmosDb, Collections.Users);
-
-  const querySpec: SqlQuerySpec = {
-    query: `SELECT * FROM ${Collections.Users} u WHERE u.accountName = @accountName`,
-    parameters: [
-      {
-        name: "@accountName",
-        value: accountName,
-      },
-    ],
-  };
-  const items = await container.items.query<UserWithId>(querySpec).fetchAll();
-  if (items.resources.length === 0 || !items.resources[0] || !items.resources[0].tan) {
+export async function getUserWithTan(cosmosDb: Database, tanKey: Buffer, enteredTan: string): Promise<UserWithId | undefined> {
+  const tan = normalizeTan(enteredTan ?? "");
+  if (!isWellFormedTan(tan)) {
     return;
   }
 
-  const user = items.resources[0];
-  if (await bcrypt.compare(enteredTan, user.tan!)) {
-    delete user.tan;
-    await container.items.upsert(user);
-    return user;
+  const container = await getContainer(cosmosDb, Collections.Users);
+
+  const querySpec: SqlQuerySpec = {
+    query: `SELECT * FROM ${Collections.Users} u WHERE u.tanHash = @tanHash`,
+    parameters: [{ name: "@tanHash", value: hashTan(tan, tanKey) }],
+  };
+  const items = await container.items.query<UserWithId>(querySpec).fetchAll();
+  const [user] = items.resources;
+  if (items.resources.length !== 1 || !user) {
+    return;
   }
+
+  // TANs are single-use.
+  delete user.tanHash;
+  delete user.tan;
+  await container.items.upsert(user);
+  return user;
 }

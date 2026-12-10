@@ -7,7 +7,8 @@ export type UserMasterData = {
   lastName: string;
   repository?: string;
   class?: string;
-  tan?: string;
+  tanHash?: string; // HMAC of the outstanding one-time TAN, see helpers/tan.ts
+  tan?: string; // Legacy bcrypt hash from the old user-name-plus-TAN login; no longer accepted, removed on next TAN generation
 };
 
 export type User = UserMasterData & {
