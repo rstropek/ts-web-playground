@@ -23,38 +23,19 @@ export async function createExercise(cosmosDb: Database, exercise: ExerciseMaste
   return newExercise;
 }
 
-export async function getAllExercises(cosmosDb: Database, filter?: string, onlyActive?: boolean): Promise<ExerciseWithId[]> {
+export async function getAllExercises(cosmosDb: Database, onlyActive = false): Promise<ExerciseWithId[]> {
   const container = await getContainer(cosmosDb, Collections.Exercises);
 
   let query = `SELECT * FROM ${Collections.Exercises} e`;
-  if (filter) {
-    query += ` WHERE CONTAINS(e.title, @filter) OR CONTAINS(e.category, @filter)`;
-  }
   if (onlyActive) {
-    if (filter) {
-      query += " AND ";
-    } else {
-      query += " WHERE ";
-    }
-
-    query += `
+    query += ` WHERE
       (NOT IS_DEFINED(e.displayFrom) OR IS_NULL(e.displayFrom) OR e.displayFrom = "" OR e.displayFrom <= GetCurrentDateTime()) 
         AND (NOT IS_DEFINED(e.displayUntil) OR IS_NULL(e.displayUntil) OR e.displayUntil = ""  OR e.displayUntil >= GetCurrentDateTime())`;
   }
 
   query += " ORDER BY e.category ASC, e.sortOrder ASC, e.title ASC";
 
-  const querySpec: SqlQuerySpec = {
-    query: query,
-  };
-  if (filter) {
-    querySpec.parameters = [
-      {
-        name: "@filter",
-        value: filter,
-      },
-    ];
-  }
+  const querySpec: SqlQuerySpec = { query };
   const items = await container.items.query<ExerciseWithId>(querySpec).fetchAll();
 
   return items.resources;

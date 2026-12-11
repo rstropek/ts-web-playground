@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TypeScript Playground</title>
+  <title>{{#if usersTab}}Users{{else}}Exercises{{/if}} · Administration · TypeScript Playground</title>
   <link rel="stylesheet" href="/styles.css">
 
   <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
@@ -15,14 +15,15 @@
   <link rel="manifest" href="/favicon/site.webmanifest" />
 </head>
 
-<body>
-  <h1 class="hero hero-admin">Admin</h1>
-  <div class="content">
+<body class="app-page">
+  {{> app-header title="Administration" canManage=true adminHeader=true}}
+  <main class="content admin-dashboard">
+    <nav class="admin-tabs" aria-label="Administration">
+      <a href="/admin/users"{{#if usersTab}} aria-current="true"{{/if}}>{{> icon name="users"}} Users</a>
+      <a href="/admin/exercises"{{#if exercisesTab}} aria-current="true"{{/if}}>{{> icon name="clipboard-list"}} Exercises</a>
+    </nav>
     {{{body}}}
-  </div>
-  <footer>
-    <a href="/main">Main Menu</a> <a href="/logout">Logout</a>
-  </footer>
+  </main>
   <script src="/scripts/local-dates.js"></script>
 </body>
 

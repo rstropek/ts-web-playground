@@ -1,29 +1,27 @@
 <h2>Users</h2>
+<div class="admin-toolbar">
+    <form method="GET" action="/admin/users" class="admin-search">
+        <input type="search" name="search" id="search" value="{{searchQuery}}" placeholder="Find users" aria-label="Search users" />
+        <button type="submit" aria-label="Submit user search">{{> icon name="search"}}</button>
+    </form>
+    <button id="generateTans" type="button" class="pr">{{> icon name="key-round"}} Generate TANs</button>
+</div>
 
-<form method="GET" action="/users" id="search-form">
-    <div class="input-container">
-        <input type="text" name="search" id="search" class="input" required />
-        <span class="highlight"></span>
-        <span class="bar"></span>
-        <label for="search">Search</label>
-    </div>
-    <button type="submit" class="pr">Search</button>
-</form>
+<p class="admin-sort-hint">Click on a table column header to sort by that column.</p>
 
 <form id="user-list" method="POST" action="/users/action">
-    <button id="generateTans" type="button" class="pr">Generate TANs</button>
     <input type="text" name="action" id="action" hidden />
     <div class="table-scroller">
-        <table class="admin-table">
+        <table class="admin-table sortable-table" id="users-table">
             <thead>
                 <tr>
-                    <th><input type="checkbox" id="select-all" /></th>
-                    <th>Lastname</th>
-                    <th>Firstname</th>
-                    <th>Account Name</th>
-                    <th>Class</th>
-                    <th>First Login</th>
-                    <th>Last Login</th>
+                    <th><input type="checkbox" id="select-all" aria-label="Select all visible users" /></th>
+                    <th class="sortable" data-column="1">Lastname <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-column="2">Firstname <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-column="3">Account Name <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-column="4">Class <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-column="5">First Login <span class="sort-indicator"></span></th>
+                    <th class="sortable" data-column="6">Last Login <span class="sort-indicator"></span></th>
                     <th>&nbsp;</th>
                 </tr>
             </thead>
@@ -33,16 +31,16 @@
                     <td>
                         <input type="checkbox" name="select-{{userId}}" />
                     </td>
-                    <td>{{lastName}}</td>
-                    <td>{{firstName}}</td>
-                    <td>{{accountName}}</td>
-                    <td>{{class}}</td>
+                    <td data-searchable>{{lastName}}</td>
+                    <td data-searchable>{{firstName}}</td>
+                    <td data-searchable>{{accountName}}</td>
+                    <td data-searchable>{{class}}</td>
                     <td><time data-local-date datetime="{{firstLogin}}"></time></td>
                     <td><time data-local-date datetime="{{lastLogin}}"></time></td>
                     <td class="admin-table-actions">
                         <ul>
-                            <li><a href="/users/{{userId}}">✏️</a></li>
-                            <li><a target="_blank" href="https://github.com/Teaching-HTL-Leonding/{{repository}}">GH</a></li>
+                            <li><a href="/users/{{userId}}" aria-label="Edit {{firstName}} {{lastName}}" title="Edit user">{{> icon name="pencil"}}</a></li>
+                            <li><a target="_blank" href="https://github.com/Teaching-HTL-Leonding/{{repository}}" aria-label="Open GitHub repository for {{firstName}} {{lastName}}" title="Open GitHub repository">{{> icon name="external-link"}}</a></li>
                         </ul>
                     </td>
                 </tr>
@@ -53,20 +51,144 @@
 </form>
 
 <script>
+    // Table sorting and filtering functionality
+    class TableSorter {
+        constructor(tableId) {
+            this.table = document.getElementById(tableId);
+            this.tbody = this.table.querySelector('tbody');
+            this.headers = this.table.querySelectorAll('th.sortable');
+            this.rows = Array.from(this.tbody.querySelectorAll('tr'));
+            this.currentSort = { column: -1, direction: 'asc' };
+            this.selectAllBox = document.getElementById('select-all');
+
+            this.initSorting();
+            this.initSelection();
+            this.initFiltering();
+        }
+
+        initSorting() {
+            this.headers.forEach((header, index) => {
+                header.style.cursor = 'pointer';
+                const columnIndex = parseInt(header.dataset.column);
+                header.addEventListener('click', () => this.sortTable(columnIndex));
+            });
+        }
+
+        initFiltering() {
+            this.searchInput = document.getElementById('search');
+            this.searchInput.addEventListener('input', () => this.filterTable());
+            this.searchInput.form.addEventListener('submit', event => {
+                event.preventDefault();
+                this.filterTable();
+
+                const url = new URL(window.location.href);
+                const search = this.searchInput.value.trim();
+                url.searchParams.delete('search');
+                if (search) url.searchParams.set('search', search);
+                window.history.replaceState(window.history.state, '', url);
+            });
+            this.filterTable();
+        }
+
+        initSelection() {
+            this.selectAllBox.addEventListener('change', () => {
+                for (const checkbox of this.tbody.querySelectorAll('input[type="checkbox"]')) {
+                    checkbox.checked = this.selectAllBox.checked;
+                }
+                this.updateSelectAll();
+            });
+            this.tbody.addEventListener('change', () => this.updateSelectAll());
+            this.updateSelectAll();
+        }
+
+        updateSelectAll() {
+            const checkboxes = Array.from(this.tbody.querySelectorAll('input[type="checkbox"]'));
+            const selectedCount = checkboxes.filter(checkbox => checkbox.checked).length;
+            this.selectAllBox.disabled = checkboxes.length === 0;
+            this.selectAllBox.checked = selectedCount > 0 && selectedCount === checkboxes.length;
+            this.selectAllBox.indeterminate = selectedCount > 0 && selectedCount < checkboxes.length;
+        }
+
+        sortTable(columnIndex) {
+            const direction = this.currentSort.column === columnIndex && this.currentSort.direction === 'asc' ? 'desc' : 'asc';
+
+            // Update sort indicators
+            this.headers.forEach(header => {
+                const indicator = header.querySelector('.sort-indicator');
+                indicator.innerHTML = '';
+            });
+
+            const currentHeader = Array.from(this.headers).find(h => parseInt(h.dataset.column) === columnIndex);
+            const indicator = currentHeader.querySelector('.sort-indicator');
+            indicator.innerHTML = direction === 'asc' ? ' ▲' : ' ▼';
+
+            // Sort rows
+            const sortedRows = [...this.rows].sort((a, b) => {
+                const aVal = this.getCellValue(a, columnIndex);
+                const bVal = this.getCellValue(b, columnIndex);
+
+                // Try to parse as dates for login columns
+                if (columnIndex === 5 || columnIndex === 6) {
+                    const aDate = new Date(aVal);
+                    const bDate = new Date(bVal);
+                    if (!isNaN(aDate) && !isNaN(bDate)) {
+                        return direction === 'asc' ? aDate - bDate : bDate - aDate;
+                    }
+                }
+
+                // Default string comparison
+                return direction === 'asc'
+                    ? aVal.localeCompare(bVal)
+                    : bVal.localeCompare(aVal);
+            });
+
+            // Update table
+            this.rows = sortedRows;
+            this.filterTable();
+            this.currentSort = { column: columnIndex, direction };
+        }
+
+        filterTable() {
+            const searchTerm = this.searchInput.value.trim().toLowerCase();
+            if (!searchTerm) {
+                this.renderRows(this.rows);
+                return;
+            }
+
+            const filteredRows = this.rows.filter(row => {
+                const cells = row.querySelectorAll('td[data-searchable]');
+                return Array.from(cells).some(cell =>
+                    cell.textContent.toLowerCase().includes(searchTerm)
+                );
+            });
+
+            this.renderRows(filteredRows);
+        }
+
+        getCellValue(row, columnIndex) {
+            const cell = row.cells[columnIndex];
+            const timestamp = cell?.querySelector('time[data-local-date]')?.getAttribute('datetime');
+            return timestamp ?? cell?.textContent.trim() ?? '';
+        }
+
+        renderRows(rows) {
+            this.tbody.innerHTML = '';
+            rows.forEach(row => this.tbody.appendChild(row));
+            this.updateSelectAll();
+        }
+    }
+
     const userListForm = document.getElementById("user-list");
     const generateTansButton = document.getElementById("generateTans");
     const actionInput = document.getElementById("action");
-    const selectAllBox = document.getElementById("select-all");
-
-    selectAllBox.addEventListener("change", () => {
-        const allCheckboxes = userListForm.querySelectorAll("input[type='checkbox']");
-        for (const cb of allCheckboxes) {
-            cb.checked = cb.checked ? false : true;
-        }
-    });
 
     generateTansButton.addEventListener("click", () => {
         actionInput.value = 'generateTans';
         userListForm.submit();
+    });
+
+    // Initialize table sorting when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        new TableSorter('users-table');
     });
 </script>

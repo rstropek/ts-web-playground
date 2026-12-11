@@ -15,13 +15,11 @@
   <link rel="manifest" href="/favicon/site.webmanifest" />
 </head>
 
-<body>
+<body class="app-page">
+  {{> app-header canManage=(or isAdmin isDevelopment)}}
   <div class="content">
     {{{body}}}
   </div>
-  <footer>
-    <a href="/main">Main Menu</a> <a href="/logout">Logout</a>
-  </footer>
 </body>
 
 </html>
