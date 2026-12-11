@@ -58,6 +58,10 @@ export class Files {
     return Array.from(this.fileContent.keys());
   }
 
+  getEditableFiles(): EditorFile[] {
+    return Array.from(this.fileContent.values()).filter((file) => file.isEditable);
+  }
+
   clear(): void {
     this.fileContent.clear();
   }
