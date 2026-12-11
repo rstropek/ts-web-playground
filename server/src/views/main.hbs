@@ -1,27 +1,8 @@
 <main class="student-dashboard" data-exercise-board>
-  <h1 class="hero">Welcome, {{firstName}}</h1>
-
-  {{#if (or isAdmin isDevelopment)}}
-    <nav class="dashboard-admin" aria-label="Administration">
-      <span>Administration</span>
-      <a href="users">Manage users</a>
-      <a href="exercises">Manage exercises</a>
-    </nav>
-  {{/if}}
-
   <header class="dashboard-intro">
-    <p class="dashboard-eyebrow">Exercise dashboard</p>
     <h2>What would you like to work on?</h2>
     <p>Choose an exercise and keep track of how it is going. You can change your status at any time.</p>
   </header>
-
-  <aside class="privacy-note" data-storage-note role="note">
-    <span class="privacy-note-icon" aria-hidden="true">&#128274;</span>
-    <div>
-      <strong>Your progress stays on this device</strong>
-      <p>Status choices are saved only in this browser. They are not sent to the server or connected to your account.</p>
-    </div>
-  </aside>
 
   <section class="progress-panel" aria-labelledby="progress-heading">
     <div class="progress-heading-row">
@@ -63,6 +44,14 @@
         Done <span class="status-count" data-filter-count="done">0</span>
       </button>
     </div>
+
+    <aside class="privacy-note" data-storage-note role="note">
+      <span class="privacy-note-icon">{{> icon name="lock-keyhole"}}</span>
+      <div>
+        <strong>Your progress stays on this device</strong>
+        <p>Status choices are saved only in this browser. They are not sent to the server or connected to your account.</p>
+      </div>
+    </aside>
   </section>
 
   <noscript>
@@ -82,7 +71,7 @@
               <div class="exercise-card-topline">
                 <span class="exercise-status-label" data-status-label>Not marked</span>
                 <a class="exercise-open-link" href="/playground?exerciseUrl={{yamlUrl}}" aria-label="Open {{title}}">
-                  Open <span aria-hidden="true">&rarr;</span>
+                  Open {{> icon name="arrow-right"}}
                 </a>
               </div>
               <h3><a class="exercise-title" href="/playground?exerciseUrl={{yamlUrl}}">{{title}}</a></h3>

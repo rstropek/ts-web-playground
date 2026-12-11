@@ -14,7 +14,7 @@
       </p>
 
       <p>
-        <a href="/login" class="pr">Login with Entra ID</a>
+        <a href="/login" class="pr">{{> icon name="log-in"}} Login with Entra ID</a>
       </p>
     </div>
 
@@ -26,7 +26,7 @@
       </p>
 
       <form method="post" action="/workAnonymously" id="work-anonymously-form">
-        <button type="submit" class="pr">Work Anonymously</button>
+        <button type="submit" class="pr">{{> icon name="user-round"}} Work Anonymously</button>
       </form>
     </div>
 
@@ -50,7 +50,7 @@
         <p class="form-error" role="alert">{{tanError}}</p>
         {{/if}}
 
-        <button type="submit" class="pr">Login</button>
+        <button type="submit" class="pr">{{> icon name="key-round"}} <span>Login</span></button>
       </form>
 
       <script>
@@ -58,7 +58,7 @@
         document.getElementById("tan-login-form").addEventListener("submit", (e) => {
           const button = e.target.querySelector("button");
           button.disabled = true;
-          button.textContent = "Checking TAN…";
+          button.querySelector("span").textContent = "Checking TAN…";
         });
       </script>
     </div>
@@ -67,7 +67,7 @@
       <h2>Coding Cat</h2>
       <p>Here's a random cat picture for you to get motivated.</p>
       <div class="cat-image-container">
-        <img src="https://cataas.com/cat/computer?width=400&height=300" alt="No internet :cry:" class="cat-image">
+        <img src="https://cataas.com/cat/computer?width=400&height=300" alt="Coding cat" class="cat-image">
       </div>
     </div>
     {{!-- <span style="color: white;">Press CTRL+M for a cat (only works with internet)</span> --}}
