@@ -62,8 +62,8 @@
             this.selectAllBox = document.getElementById('select-all');
 
             this.initSorting();
-            this.initFiltering();
             this.initSelection();
+            this.initFiltering();
         }
 
         initSorting() {
@@ -77,6 +77,17 @@
         initFiltering() {
             this.searchInput = document.getElementById('search');
             this.searchInput.addEventListener('input', () => this.filterTable());
+            this.searchInput.form.addEventListener('submit', event => {
+                event.preventDefault();
+                this.filterTable();
+
+                const url = new URL(window.location.href);
+                const search = this.searchInput.value.trim();
+                url.searchParams.delete('search');
+                if (search) url.searchParams.set('search', search);
+                window.history.replaceState(window.history.state, '', url);
+            });
+            this.filterTable();
         }
 
         initSelection() {

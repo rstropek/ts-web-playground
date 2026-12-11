@@ -35,27 +35,11 @@ export async function getUserById(cosmosDb: Database, userId: string): Promise<U
   return items.resources[0];
 }
 
-export async function getAllUsers(cosmosDb: Database, filter?: string): Promise<UserWithId[]> {
+export async function getAllUsers(cosmosDb: Database): Promise<UserWithId[]> {
   const container = await getContainer(cosmosDb, Collections.Users);
-
-  let query = `SELECT * FROM ${Collections.Users} u`;
-  if (filter) {
-    query += ` WHERE CONTAINS(u.accountName, @filter, true) OR CONTAINS(u.firstName, @filter, true) OR CONTAINS(u.lastName, @filter, true) OR CONTAINS(u.class, @filter, true)`;
-  }
-
-  query += " ORDER BY u.lastName ASC, u.firstName ASC";
-
   const querySpec: SqlQuerySpec = {
-    query: query,
+    query: `SELECT * FROM ${Collections.Users} u ORDER BY u.lastName ASC, u.firstName ASC`,
   };
-  if (filter) {
-    querySpec.parameters = [
-      {
-        name: "@filter",
-        value: filter,
-      },
-    ];
-  }
   const items = await container.items.query<UserWithId>(querySpec).fetchAll();
 
   return items.resources;

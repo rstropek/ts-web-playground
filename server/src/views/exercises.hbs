@@ -59,7 +59,6 @@
             this.tbody = this.table.querySelector('tbody');
             this.headers = this.table.querySelectorAll('th.sortable');
             this.rows = Array.from(this.tbody.querySelectorAll('tr'));
-            this.originalRows = [...this.rows];
             this.currentSort = { column: -1, direction: 'asc' };
 
             this.initSorting();
@@ -76,6 +75,17 @@
         initFiltering() {
             this.searchInput = document.getElementById('search');
             this.searchInput.addEventListener('input', () => this.filterTable());
+            this.searchInput.form.addEventListener('submit', event => {
+                event.preventDefault();
+                this.filterTable();
+
+                const url = new URL(window.location.href);
+                const search = this.searchInput.value.trim();
+                url.searchParams.delete('search');
+                if (search) url.searchParams.set('search', search);
+                window.history.replaceState(window.history.state, '', url);
+            });
+            this.filterTable();
         }
 
         sortTable(columnIndex) {

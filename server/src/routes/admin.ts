@@ -12,13 +12,13 @@ export function createAdminRoutes(cosmosDb: Database): express.Router {
 
   router.get("/users", async (req, res) => {
     const searchQuery = req.query.search?.toString().trim();
-    const users = await getAllUsers(cosmosDb, searchQuery);
+    const users = await getAllUsers(cosmosDb);
     res.render("users", { layout: "adminLayout.hbs", usersTab: true, users, searchQuery });
   });
 
   router.get("/exercises", async (req, res) => {
     const searchQuery = req.query.search?.toString().trim();
-    const exercises = await getAllExercises(cosmosDb, searchQuery);
+    const exercises = await getAllExercises(cosmosDb);
     res.render("exercises", { layout: "adminLayout.hbs", exercisesTab: true, exercises, searchQuery });
   });
 
