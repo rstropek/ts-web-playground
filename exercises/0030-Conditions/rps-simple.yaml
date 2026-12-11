@@ -1,0 +1,137 @@
+title: "Rock-Paper-Scissors for Two (Exam)"
+descriptionMd: |
+  ![Rock-Paper-Scissors for Two](https://github.com/rstropek/ts-web-playground/blob/main/exercises/0030-Conditions/rps-simple.gif?raw=true)
+
+  # Rock-Paper-Scissors for Two
+
+  Your task is to build a _Rock-Paper-Scissors_ game for two children who share one computer. First, child 1 clicks on a symbol, then child 2 clicks on a symbol. Finally, the program shows both choices and who has won. The animation above shows how the finished program works. Use the German texts shown in the animation (e.g. _Kind 1 ist dran._).
+
+  The exercise is divided into multiple levels of increasing complexity. You must complete each level before moving on to the next. Beyond the minimum requirements, completeness and code quality determine your grade.
+
+  ## General Requirements (All Levels)
+
+  - Follow the layout of the animation. You can choose sizes and colors freely.
+  - The upper part of the canvas shows three fields next to each other, each with its own background color:
+    - 🪨 (rock)
+    - ✂️ (scissors)
+    - 📄 (paper)
+  - The symbols are centered in their fields
+  - The lower part of the canvas is the text area
+
+  ## Minimum Requirements: Two Clicks
+
+  Solve these requirements to pass the exam.
+
+  - Draw the three fields with their background colors and symbols
+  - The first click on a field is the choice of child 1, the second click is the choice of child 2
+  - After the second click, both chosen symbols are shown in the text area (e.g. `🪨 – ✂️`)
+  - You do __not__ need to determine the winner for the minimum requirements
+
+  ## Level 1: Whose Turn Is It?
+
+  - When the program starts, the text area shows _Kind 1 ist dran._
+  - After the first click, the text area shows _Kind 2 ist dran._
+  - Old texts must be removed before a new text is written (texts must not overlap)
+
+  ## Level 2: Ignore Invalid Clicks
+
+  - Clicks into the text area are ignored (they do not count as a choice)
+  - Once both children have chosen, all further clicks are ignored. The result stays visible.
+
+  ## Level 3: Who Has Won?
+
+  - After the second click, the text area shows both symbols __and__ the result, e.g. `🪨 – ✂️   Kind 1 gewinnt!`
+  - Rules:
+    - Rock beats scissors
+    - Scissors beats paper
+    - Paper beats rock
+    - If both children chose the same symbol, the result is _Unentschieden!_
+  - Possible results: _Kind 1 gewinnt!_, _Kind 2 gewinnt!_, _Unentschieden!_
+
+  Good luck! 🍀
+
+  ---
+
+  # Schere, Stein, Papier zu zweit
+
+  Deine Aufgabe ist es, ein _Schere, Stein, Papier_ Spiel für zwei Kinder zu programmieren, die sich einen Computer teilen. Zuerst klickt Kind 1 auf ein Symbol, danach klickt Kind 2 auf ein Symbol. Zum Schluss zeigt das Programm beide Entscheidungen an und wer gewonnen hat. Die Animation oben zeigt, wie das fertige Programm funktioniert.
+
+  Die Übung ist in mehrere Stufen mit steigender Schwierigkeit unterteilt. Du musst jede Stufe abschließen, bevor du zur nächsten übergehst. Über die Mindestanforderungen hinaus bestimmen __Vollständigkeit und Codequalität__ deine Note.
+
+  ## Allgemeine Anforderungen (Alle Stufen)
+
+  - Halte dich an das Layout der Animation. Größen und Farben kannst du frei wählen.
+  - Der obere Teil des Canvas zeigt drei Felder nebeneinander, jedes mit einer eigenen Hintergrundfarbe:
+    - 🪨 (Stein)
+    - ✂️ (Schere)
+    - 📄 (Papier)
+  - Die Symbole sind in ihren Feldern zentriert
+  - Der untere Teil des Canvas ist der Textbereich
+
+  ## Mindestanforderungen: Zwei Klicks
+
+  Löse diese Anforderungen, um die Prüfung zu bestehen.
+
+  - Zeichne die drei Felder mit ihren Hintergrundfarben und Symbolen
+  - Der erste Klick auf ein Feld ist die Wahl von Kind 1, der zweite Klick die Wahl von Kind 2
+  - Nach dem zweiten Klick werden beide gewählten Symbole im Textbereich angezeigt (z.B. `🪨 – ✂️`)
+  - Für die Mindestanforderungen musst du __nicht__ ermitteln, wer gewonnen hat
+
+  ## Level 1: Wer ist dran?
+
+  - Beim Programmstart zeigt der Textbereich _Kind 1 ist dran._
+  - Nach dem ersten Klick zeigt der Textbereich _Kind 2 ist dran._
+  - Alte Texte müssen entfernt werden, bevor ein neuer Text geschrieben wird (Texte dürfen sich nicht überlappen)
+
+  ## Level 2: Ungültige Klicks ignorieren
+
+  - Klicks in den Textbereich werden ignoriert (sie zählen nicht als Wahl)
+  - Sobald beide Kinder gewählt haben, werden alle weiteren Klicks ignoriert. Das Ergebnis bleibt sichtbar.
+
+  ## Level 3: Wer hat gewonnen?
+
+  - Nach dem zweiten Klick zeigt der Textbereich beide Symbole __und__ das Ergebnis, z.B. `🪨 – ✂️   Kind 1 gewinnt!`
+  - Regeln:
+    - Stein schlägt Schere
+    - Schere schlägt Papier
+    - Papier schlägt Stein
+    - Haben beide Kinder dasselbe Symbol gewählt, lautet das Ergebnis _Unentschieden!_
+  - Mögliche Ergebnisse: _Kind 1 gewinnt!_, _Kind 2 gewinnt!_, _Unentschieden!_
+
+  Viel Erfolg! 🍀
+sampleSolution: "https://raw.githubusercontent.com/rstropek/ts-web-playground/refs/heads/main/exercises/0030-Conditions/rps-simple.ts"
+files:
+  "index.ts":
+    content: |
+      // <<< Add global variables here (if needed). One (probably useful)
+      //     sample global variable is already included here:
+      let firstChoice: string = "";
+
+      function setup() {
+          createCanvas(360, 120);
+          background("white");
+          noStroke();
+          textAlign(CENTER, CENTER);
+
+          // <<< Add setup code here
+      }
+
+      function mouseClicked() {
+          // <<< Add mouse click handling code here
+      }
+    isEditable: true
+  "index.html":
+    content: |
+      <!DOCTYPE html>
+      <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+          <script src="{{p5Source}}"></script>
+          {{topScripts}}
+          </head>
+        <body>
+          {{bodyScripts}}
+        </body>
+      </html>
+    isEditable: false
