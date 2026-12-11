@@ -28,7 +28,7 @@ export async function getAllExercises(cosmosDb: Database, filter?: string, onlyA
 
   let query = `SELECT * FROM ${Collections.Exercises} e`;
   if (filter) {
-    query += ` WHERE CONTAINS(e.title, @filter) OR CONTAINS(e.category, @filter)`;
+    query += ` WHERE CONTAINS(e.title, @filter, true) OR CONTAINS(e.category, @filter, true)`;
   }
   if (onlyActive) {
     if (filter) {
