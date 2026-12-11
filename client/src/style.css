@@ -309,6 +309,22 @@ select {
   white-space: nowrap;
 }
 
+#draft-status {
+  box-sizing: border-box;
+  max-width: 100%;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+#draft-status.draft-error {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: var(--border-radius);
+  color: #861d1d;
+  background-color: #ffe4e4;
+}
+
 .right {
   margin-left: auto;
   margin-right: 10px;

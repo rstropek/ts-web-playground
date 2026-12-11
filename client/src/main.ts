@@ -2,6 +2,7 @@ import * as monaco from "monaco-editor";
 import "./editor";
 import { fetchExerciseResource, getExerciseUrlFromQueryString, loadExercise, normalizeSampleSolution, type Exercise } from "./exercise";
 import { Files } from "./files";
+import { mountEditorDraft } from "./editor-draft";
 import { mountLocalSaves } from "./local-saves";
 import Split from "split.js";
 import { compile } from "./compile";
@@ -167,9 +168,43 @@ if (!exerciseUrl) {
   message.showModal();
 }
 
-export const playgroundReady = exerciseUrl ? loadExercise(exerciseUrl).then(mountExercise) : Promise.resolve();
+type PlaygroundUser = {
+  userId: string;
+  firstName?: string;
+  repository?: string;
+  canSaveToCloud: boolean;
+};
 
-function mountExercise(ex1: Exercise) {
+async function loadPlaygroundUser(): Promise<PlaygroundUser | null | undefined> {
+  try {
+    const response = await fetch("/me", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+    if (response.status === 403) return null;
+    if (response.status === 404 && !response.headers.get("Content-Type")?.includes("application/json")) {
+      return null; // The standalone client has no /me route.
+    }
+    if (!response.ok && response.status !== 404) return undefined;
+
+    const data: Partial<PlaygroundUser> = await response.json();
+    if (typeof data?.userId === "string" && data.userId) {
+      return { userId: data.userId, firstName: data.firstName, repository: data.repository, canSaveToCloud: response.ok };
+    }
+  } catch {
+    // Keep the editor usable without recovering or sharing a draft under an unknown identity.
+  }
+}
+
+export const playgroundReady = exerciseUrl
+  ? Promise.all([loadExercise(exerciseUrl), loadPlaygroundUser()])
+    .then(([exercise, user]) => mountExercise(exercise, exerciseUrl, user))
+  : Promise.resolve();
+
+function mountExercise(ex1: Exercise, exerciseUrl: string, user: PlaygroundUser | null | undefined) {
+  const files = new Files(ex1);
+  const draftOwner = user === null ? null : user?.userId;
+  const draft = mountEditorDraft(files, exerciseUrl, draftOwner, document.getElementById("draft-status")!);
+  const initialFileName = draft.restoredFile ?? "index.ts";
+  mountLocalSaves(localSaves, files, fileNames, draft.clear);
+
   const sampleSolution = normalizeSampleSolution(ex1.sampleSolution);
   if (Object.keys(sampleSolution).length === 0) {
     loadSolution.style.display = "none";
@@ -177,7 +212,7 @@ function mountExercise(ex1: Exercise) {
 
   loadSolution.addEventListener("click", async () => {
     // ask user with an alert if they want to load the sample solution
-    if (!confirm("Are you sure you want to load the sample solution? This will replace all your changes.\n\nTry your very best to solve the exercise yourself before using the sample solution!")) {
+    if (!confirm("Are you sure you want to load the sample solution? This will replace your changes in the files included in the solution.\n\nTry your very best to solve the exercise yourself before using the sample solution!")) {
       return;
     }
 
@@ -207,11 +242,9 @@ function mountExercise(ex1: Exercise) {
     for (const [fileName, content] of solutionContent) {
       files.getFile(fileName)!.replaceContent(content);
     }
+    draft.clear(solutionContent.map(([fileName]) => fileName));
   });
 
-
-  const files = new Files(ex1);
-  mountLocalSaves(localSaves, files, fileNames);
   title.innerText = purify.sanitize(ex1.title);
   spec.innerHTML = renderMarkdownToHtml(ex1.descriptionMd);
 
@@ -222,22 +255,16 @@ function mountExercise(ex1: Exercise) {
     module: monaco.typescript.ModuleKind.ESNext,
   });
 
-  fetch("/me").then(async (response) => {
-    if (response.status === /* forbidden */ 403 || response.status === /* not found */ 404) {
-      userName.innerText = `Anonymous`;
-      save.style.display = "none";
-    } else if (response.ok) {
-      save.style.display = "";
-      const data: { firstName: string, repository: string } = await response.json();
-      if (data.firstName) {
-        if (data.repository) {
-          userName.innerHTML = `<a target="_blank" href="https://github.com/Teaching-HTL-Leonding/${data.repository}">${data.firstName}</a>`;
-        } else {
-          userName.innerText = data.firstName;
-        }
-      }
-    }
-  });
+  save.style.display = user?.canSaveToCloud ? "" : "none";
+  if (user?.firstName && user.repository) {
+    const repositoryLink = document.createElement("a");
+    repositoryLink.target = "_blank";
+    repositoryLink.href = `https://github.com/Teaching-HTL-Leonding/${encodeURIComponent(user.repository)}`;
+    repositoryLink.textContent = user.firstName;
+    userName.replaceChildren(repositoryLink);
+  } else {
+    userName.textContent = user?.firstName ?? "Anonymous";
+  }
 
   run.addEventListener("click", runCode);
 
@@ -292,11 +319,10 @@ function mountExercise(ex1: Exercise) {
     fileNames.appendChild(option);
   }
 
-  const initialFile = files.getFile("index.ts");
-  fileNames.value = "index.ts";
+  const initialFile = files.getFile(initialFileName);
+  fileNames.value = initialFileName;
   monacoEditor = monaco.editor.create(editor, {
     model: initialFile!.model,
-    language: "typescript",
     fontSize: getEditorFontSize(),
     automaticLayout: true,
     readOnly: !initialFile?.isEditable,
@@ -315,7 +341,7 @@ function mountExercise(ex1: Exercise) {
 
   // Add custom monaco editor commands
   monacoEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
-    if (userName.innerText != `Anonymous`) {
+    if (user?.canSaveToCloud) {
       save.click();
     } else {
       localSaves.click();
