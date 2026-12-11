@@ -16,6 +16,7 @@
     "@ag-ui/client": "1.0.5",
     "dompurify": "^3.5.1",
     "fflate": "^0.8.4",
+    "ldrs": "^1.1.9",
     "marked": "^18.4.1",
     "monaco-editor": "^0.58.0",
     "split.js": "^1.6.5",

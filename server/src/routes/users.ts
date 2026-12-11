@@ -90,8 +90,9 @@ export function createUserRoutes(cosmosDb: Database, ghPat: string, tanKey: Buff
 
 export function createMeRoute(cosmosDb: Database): express.RequestHandler {
   return async(req: express.Request, res: express.Response) => {
+    res.set("Cache-Control", "private, no-store");
     logger.info(req.session.firstName);
-    if (!isAuthenticated(req.session)) {
+    if (!isAuthenticated(req.session) || req.session.userId === "~~anonymous~~") {
       res.status(403 /* Forbidden */)
         .send({
           userId: req.session.userId,
@@ -105,11 +106,12 @@ export function createMeRoute(cosmosDb: Database): express.RequestHandler {
 
     const user = await getUserById(cosmosDb, req.session.userId!);
     if (!user) {
-      res.sendStatus(404 /* Not Found */);
+      res.status(404 /* Not Found */).send({ userId: req.session.userId });
       return;
     }
 
     res.send({
+      userId: req.session.userId,
       firstName: req.session.firstName,
       repository: user.repository,
     });

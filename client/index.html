@@ -12,11 +12,20 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="TS Web" />
   <link rel="manifest" href="/favicon/site.webmanifest" />
+  <link rel="stylesheet" href="/src/style.css" />
 </head>
 
 <body>
-  <div id="app-container" data-active-view="code">
-    <div id="top-bar">
+  <div id="startup" class="playground-frame">
+    <header class="playground-bar">TypeScript Playground</header>
+    <div id="startup-content">
+      <l-ring size="32" stroke="3" color="currentColor" aria-hidden="true"></l-ring>
+      <p id="startup-status" role="status">Loading playground…</p>
+      <button id="startup-retry" type="button" hidden>Retry</button>
+    </div>
+  </div>
+  <div id="app-container" class="playground-frame" data-active-view="code" style="visibility: hidden" inert>
+    <div id="top-bar" class="playground-bar">
       <div class="left">
         <button id="burger" aria-label="Menu" aria-expanded="false">☰</button>
         <select id="fileNames"></select>
@@ -31,6 +40,7 @@
       </div>
       <div class="centered">
         <div id="title">no exercise title</div>
+        <div id="draft-status" role="status"></div>
       </div>
       <div class="right">
         <div id="result-selector" class="select-left selected">Result</div><div id="spec-selector" class="select-middle">Spec</div><div id="agent-selector" class="select-right">Agent</div>
@@ -103,19 +113,18 @@
 
   <dialog id="saveDialog">
     <h3>Local Saves</h3>
-    <p
-      title="You can save your current work to the local storage of your browser. This will allow you to load it later. You need to provide a key to save your work. If you provide a key that already exists, it will be overwritten. A key is just a name for your save. It can be anything you want. Note: This does only save the currently open file.">
-      info (hover me)</p>
-    <h4>Load a saved file</h4>
+    <p>Saves include all editable files and stay in this browser. Saving under an existing name replaces that save.</p>
+    <h4><label for="localSaveSelect">Load a save</label></h4>
     <select id="localSaveSelect"></select>
     <button id="loadLocalSave">Load</button>
     <button id="deleteLocalSave">Delete</button>
     <br>
-    <h4>Save the currently open file:</h4>
-    <input id="localSaveName" type="text" placeholder="key">
+    <h4><label for="localSaveName">Save editable files</label></h4>
+    <input id="localSaveName" type="text" placeholder="Save name">
     <button id="saveLocalSave">Save</button>
     <br>
     <button id="cancelSave">Cancel</button>
+    <div id="localSaveStatus" role="status"></div>
   </dialog>
 
   <dialog id="settingsDialog">
@@ -135,7 +144,7 @@
     </form>
   </dialog>
 
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/startup.ts"></script>
 </body>
 
 </html>
