@@ -12,11 +12,20 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="TS Web" />
   <link rel="manifest" href="/favicon/site.webmanifest" />
+  <link rel="stylesheet" href="/src/style.css" />
 </head>
 
 <body>
-  <div id="app-container" data-active-view="code">
-    <div id="top-bar">
+  <div id="startup" class="playground-frame">
+    <header class="playground-bar">TypeScript Playground</header>
+    <div id="startup-content">
+      <l-ring size="32" stroke="3" color="currentColor" aria-hidden="true"></l-ring>
+      <p id="startup-status" role="status">Loading playground…</p>
+      <button id="startup-retry" type="button" hidden>Retry</button>
+    </div>
+  </div>
+  <div id="app-container" class="playground-frame" data-active-view="code" style="visibility: hidden" inert>
+    <div id="top-bar" class="playground-bar">
       <div class="left">
         <button id="burger" aria-label="Menu" aria-expanded="false">☰</button>
         <select id="fileNames"></select>
@@ -135,7 +144,7 @@
     </form>
   </dialog>
 
-  <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="/src/startup.ts"></script>
 </body>
 
 </html>

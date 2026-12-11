@@ -1,14 +1,12 @@
-import "./style.css";
 import * as monaco from "monaco-editor";
 import "./editor";
-import { fetchExerciseResource, getExerciseUrlFromQueryString, loadExercise, normalizeSampleSolution } from "./exercise";
+import { fetchExerciseResource, getExerciseUrlFromQueryString, loadExercise, normalizeSampleSolution, type Exercise } from "./exercise";
 import { Files } from "./files";
 import Split from "split.js";
 import { compile } from "./compile";
 import purify from "dompurify";
 import { renderMarkdownToHtml } from "./markdown";
 import { mountAgentView } from "./agent/view";
-import { adoptApiKeyFromUrl } from "./agent/key-storage";
 import { initThemes } from "./theme";
 import { getEditorFontSize, mountSettingsDialog, onEditorFontSizeChange } from "./settings";
 import { buildDownload, saveDownload } from "./download";
@@ -248,10 +246,6 @@ localSaves.addEventListener("click", () => {
 //   (message.querySelector('#ok')! as HTMLButtonElement).addEventListener("click", () => message.close());
 // });
 
-// Before anything else, so the key leaves the address bar even if loading the
-// exercise fails.
-adoptApiKeyFromUrl();
-
 const exerciseUrl = getExerciseUrlFromQueryString();
 
 if (!exerciseUrl) {
@@ -263,10 +257,11 @@ if (!exerciseUrl) {
     window.location.href = `${window.location.href}?exerciseUrl=https://raw.githubusercontent.com/rstropek/ts-web-playground/main/exercises/emptyPlayground.yaml`;
   });
   message.showModal();
-  throw new Error("No exercise URL found in query string");
 }
 
-loadExercise(exerciseUrl).then((ex1) => {
+export const playgroundReady = exerciseUrl ? loadExercise(exerciseUrl).then(mountExercise) : Promise.resolve();
+
+function mountExercise(ex1: Exercise) {
   const sampleSolution = normalizeSampleSolution(ex1.sampleSolution);
   if (Object.keys(sampleSolution).length === 0) {
     loadSolution.style.display = "none";
@@ -439,7 +434,7 @@ loadExercise(exerciseUrl).then((ex1) => {
     minSize: [10, 10],
     sizes: [80, 20],
   });
-});
+}
 
 // Redirect console output to the output field 
 // and the original console

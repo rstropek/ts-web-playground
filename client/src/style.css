@@ -76,7 +76,7 @@ select {
   height: calc(100vh - var(--top-bar-height));
 }
 
-#app-container {
+.playground-frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: var(--top-bar-height) 1fr;
@@ -93,7 +93,7 @@ select {
   display: none;
 }
 
-#top-bar {
+.playground-bar {
   box-sizing: border-box;
   color: var(--top-bar-color);
   display: flex;
@@ -108,7 +108,44 @@ select {
   position: relative;
 }
 
-#top-bar button {
+#startup {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background-color: var(--editor-bg-color);
+  color: var(--editor-fg-color);
+}
+
+#startup .playground-bar {
+  justify-content: center;
+}
+
+#startup-content {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+#startup-content l-ring {
+  width: 32px;
+  height: 32px;
+}
+
+#startup-status {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #startup-content l-ring {
+    display: none;
+  }
+}
+
+#top-bar button,
+#startup-retry {
   background-color: var(--top-bar-selected-bg-color);
   color: var(--top-bar-color);
   border: 1px solid var(--top-bar-border-color);
