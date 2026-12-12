@@ -168,7 +168,8 @@ For a quick end-to-end check, run the client and substitute the new raw URL in t
 - Generated HTML runs from a blob URL in an unsandboxed iframe. Treat exercise code as trusted: it is not an isolation boundary from the parent application.
 - Console calls in the iframe are forwarded to the parent with `postMessage` and shown in the output pane.
 - The last compilation is cached by a content hash so an unchanged blob URL keeps browser breakpoints valid. The client uses SHA-256 when Web Crypto is available and falls back to FNV-1a on insecure contexts such as plain-HTTP LAN testing.
-- Anonymous users can save the current file to browser `localStorage`. Authenticated users with an assigned repository can save editable files through the server.
+- Local Saves stores all editable files in browser `localStorage` and restores them by filename. Older single-file saves still load into the selected editable file. Authenticated users with an assigned repository can also save editable files through the server.
+- Edited files are also kept as a browser draft for each exercise and account. Reopening restores the draft and opens the last autosaved file. Loading a named Local Save clears the exercise draft. Loading a sample solution clears drafts for the files it replaces.
 - Admins manage users, one-time TANs (students log in with the TAN alone, e.g. during exams on school computers; wrong TANs are answered after 3–5 seconds and capped at 30 failed attempts per minute server-wide), GitHub repository assignment/creation, exercises, and exercise visibility windows.
 
 ## Build, deployment, and checks
