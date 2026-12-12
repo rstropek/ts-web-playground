@@ -1,0 +1,11 @@
+<header class="app-header{{#if adminHeader}} app-header-admin{{/if}}">
+  <h1>{{#if title}}{{title}}{{else}}Welcome, {{firstName}}{{/if}}</h1>
+  <nav class="app-nav print-hide" aria-label="Main navigation">
+    <a href="/main">Main Menu</a>
+    {{#if canManage}}
+      <a href="/admin/users">Manage users</a>
+      <a href="/admin/exercises">Manage exercises</a>
+    {{/if}}
+    <a href="/logout">Logout</a>
+  </nav>
+</header>

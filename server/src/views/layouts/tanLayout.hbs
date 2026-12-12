@@ -18,14 +18,11 @@
   <link rel="stylesheet" href="/print-tans.css" media="print" />
 </head>
 
-<body>
-  <h1 class="hero hero-admin">TANs</h1>
-  <div class="content">
+<body class="app-page">
+  {{> app-header title="TANs" canManage=true adminHeader=true}}
+  <main class="content admin-dashboard">
     {{{body}}}
-  </div>
-  <footer>
-    <a href="/main">Main Menu</a> <a href="/logout">Logout</a>
-  </footer>
+  </main>
 </body>
 
 </html>

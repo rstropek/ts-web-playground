@@ -1,45 +1,39 @@
 <h2>Exercises</h2>
-
-<div id="admin-actions">
-    <form method="GET" action="/exercises" id="search-form">
-        <div class="input-container">
-            <input type="text" name="search" id="search" class="input" required />
-            <span class="highlight"></span>
-            <span class="bar"></span>
-            <label for="search">Search</label>
-        </div>
-        <button type="submit" class="pr">Search</button>
+<div class="admin-toolbar">
+    <form method="GET" action="/admin/exercises" class="admin-search">
+        <input type="search" name="search" id="search" value="{{searchQuery}}" placeholder="Find exercises" aria-label="Search exercises" />
+        <button type="submit" aria-label="Submit exercise search">{{> icon name="search"}}</button>
     </form>
 
-    <form method="GET" action="/exercises/new" id="new-exercise-form">
-        <button type="submit" class="pr">Create new exercise</button>
-    </form>
+    <a class="pr" href="/exercises/new">{{> icon name="plus"}} Create new exercise</a>
 </div>
 
+<p class="admin-sort-hint">Click on a table column header to sort by that column.</p>
+
 <div class="table-scroller">
-    <table class="admin-table">
+    <table class="admin-table sortable-table" id="exercises-table">
         <thead>
             <tr>
-                <th>Category</th>
-                <th>Order</th>
-                <th>Title</th>
-                <th>Created</th>
-                <th>Last Changed</th>
+                <th class="sortable" data-column="0">Category <span class="sort-indicator"></span></th>
+                <th class="sortable" data-column="1">Order <span class="sort-indicator"></span></th>
+                <th class="sortable" data-column="2">Title <span class="sort-indicator"></span></th>
+                <th class="sortable" data-column="3">Created <span class="sort-indicator"></span></th>
+                <th class="sortable" data-column="4">Last Changed <span class="sort-indicator"></span></th>
                 <th>&nbsp;</th>
             </tr>
         </thead>
         <tbody>
             {{#each exercises}}
             <tr>
-                <td>{{category}}</td>
+                <td data-searchable>{{category}}</td>
                 <td>{{sortOrder}}</td>
-                <td>{{title}}</td>
+                <td data-searchable>{{title}}</td>
                 <td><time data-local-date datetime="{{created}}"></time></td>
                 <td><time data-local-date datetime="{{lastChanged}}"></time></td>
                 <td class="admin-table-actions">
                     <ul>
-                        <li><a href="/exercises/{{id}}">✏️</a></li>
-                        <li><span class="link" onclick="confirm('{{id}}', '{{title}}')">❌</span></li>
+                        <li><a href="/exercises/{{id}}" aria-label="Edit {{title}}" title="Edit exercise">{{> icon name="pencil"}}</a></li>
+                        <li><button type="button" class="link" data-delete-id="{{id}}" data-delete-title="{{title}}" aria-label="Delete {{title}}" title="Delete exercise">{{> icon name="trash-2"}}</button></li>
                     </ul>
                 </td>
             </tr>
@@ -48,25 +42,155 @@
     </table>
 </div>
 
-<dialog>
-    <h2>Confirmation</h2>
+<dialog id="delete-exercise-dialog" aria-labelledby="delete-exercise-heading">
+    <h2 id="delete-exercise-heading">Confirmation</h2>
     <p></p>
     <div class="dialog-actions">
-        <button id="yes">Yes</button>
-        <button id="cancel">Cancel</button>
+        <button type="button" id="yes">{{> icon name="trash-2"}} Yes</button>
+        <button type="button" id="cancel" autofocus>{{> icon name="x"}} Cancel</button>
     </div>
 </dialog>
 
 <script>
-    function confirm(id, title) {
-        const dialog = document.querySelector('dialog');
-        dialog.querySelector('p').innerText = `Are you sure you want to delete exercise "${title}"?`;
-        dialog.querySelector('#yes').addEventListener('click', () => {
-            window.location.href = `/exercises/${id}/delete`;
-        });
-        dialog.querySelector('#cancel').addEventListener('click', () => {
-            dialog.close();
-        });
-        dialog.showModal();
+    // Table sorting and filtering functionality
+    class TableSorter {
+        constructor(tableId) {
+            this.table = document.getElementById(tableId);
+            this.tbody = this.table.querySelector('tbody');
+            this.headers = this.table.querySelectorAll('th.sortable');
+            this.rows = Array.from(this.tbody.querySelectorAll('tr'));
+            this.currentSort = { column: -1, direction: 'asc' };
+
+            this.initSorting();
+            this.initFiltering();
+        }
+
+        initSorting() {
+            this.headers.forEach((header, index) => {
+                header.style.cursor = 'pointer';
+                header.addEventListener('click', () => this.sortTable(index));
+            });
+        }
+
+        initFiltering() {
+            this.searchInput = document.getElementById('search');
+            this.searchInput.addEventListener('input', () => this.filterTable());
+            this.searchInput.form.addEventListener('submit', event => {
+                event.preventDefault();
+                this.filterTable();
+
+                const url = new URL(window.location.href);
+                const search = this.searchInput.value.trim();
+                url.searchParams.delete('search');
+                if (search) url.searchParams.set('search', search);
+                window.history.replaceState(window.history.state, '', url);
+            });
+            this.filterTable();
+        }
+
+        sortTable(columnIndex) {
+            const direction = this.currentSort.column === columnIndex && this.currentSort.direction === 'asc' ? 'desc' : 'asc';
+
+            // Update sort indicators
+            this.headers.forEach(header => {
+                const indicator = header.querySelector('.sort-indicator');
+                indicator.innerHTML = '';
+            });
+
+            const currentHeader = this.headers[columnIndex];
+            const indicator = currentHeader.querySelector('.sort-indicator');
+            indicator.innerHTML = direction === 'asc' ? ' ▲' : ' ▼';
+
+            // Sort rows
+            const sortedRows = [...this.rows].sort((a, b) => {
+                const aVal = this.getCellValue(a, columnIndex);
+                const bVal = this.getCellValue(b, columnIndex);
+
+                if (columnIndex === 1) {
+                    const aNum = Number(aVal || NaN);
+                    const bNum = Number(bVal || NaN);
+                    const aIsNumeric = Number.isFinite(aNum);
+                    const bIsNumeric = Number.isFinite(bNum);
+                    if (aIsNumeric !== bIsNumeric) {
+                        return aIsNumeric ? -1 : 1;
+                    }
+                    if (aIsNumeric) {
+                        return direction === 'asc' ? aNum - bNum : bNum - aNum;
+                    }
+                }
+
+                // Try to parse as dates for Created/Last Changed columns
+                if (columnIndex === 3 || columnIndex === 4) {
+                    const aDate = new Date(aVal);
+                    const bDate = new Date(bVal);
+                    if (!isNaN(aDate) && !isNaN(bDate)) {
+                        return direction === 'asc' ? aDate - bDate : bDate - aDate;
+                    }
+                }
+
+                // Default string comparison
+                return direction === 'asc'
+                    ? aVal.localeCompare(bVal)
+                    : bVal.localeCompare(aVal);
+            });
+
+            // Update table
+            this.rows = sortedRows;
+            this.filterTable();
+            this.currentSort = { column: columnIndex, direction };
+        }
+
+        filterTable() {
+            const searchTerm = this.searchInput.value.trim().toLowerCase();
+            if (!searchTerm) {
+                this.renderRows(this.rows);
+                return;
+            }
+
+            const filteredRows = this.rows.filter(row => {
+                const cells = row.querySelectorAll('td[data-searchable]');
+                return Array.from(cells).some(cell =>
+                    cell.textContent.toLowerCase().includes(searchTerm)
+                );
+            });
+
+            this.renderRows(filteredRows);
+        }
+
+        getCellValue(row, columnIndex) {
+            const cell = row.cells[columnIndex];
+            const timestamp = cell?.querySelector('time[data-local-date]')?.getAttribute('datetime');
+            return timestamp ?? cell?.textContent.trim() ?? '';
+        }
+
+        renderRows(rows) {
+            this.tbody.innerHTML = '';
+            rows.forEach(row => this.tbody.appendChild(row));
+        }
     }
+
+    const deleteDialog = document.getElementById('delete-exercise-dialog');
+    let exerciseToDelete;
+
+    document.querySelectorAll('#exercises-table [data-delete-id]').forEach(button => {
+        button.addEventListener('click', () => {
+            exerciseToDelete = button.dataset.deleteId;
+            deleteDialog.querySelector('p').textContent =
+                `Are you sure you want to delete exercise "${button.dataset.deleteTitle}"?`;
+            deleteDialog.showModal();
+        });
+    });
+
+    deleteDialog.querySelector('#yes').addEventListener('click', () => {
+        if (deleteDialog.open) {
+            window.location.href = `/exercises/${encodeURIComponent(exerciseToDelete)}/delete`;
+            deleteDialog.close();
+        }
+    });
+    deleteDialog.querySelector('#cancel').addEventListener('click', () => deleteDialog.close());
+
+    // Initialize table sorting when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        new TableSorter('exercises-table');
+    });
 </script>

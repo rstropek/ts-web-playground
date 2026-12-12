@@ -1,20 +1,16 @@
 import express from "express";
 import { Database } from "@azure/cosmos";
-import { getAllUsers, getUserById, regenerateUserTans, updateUser } from "../data/users.js";
+import { getUserById, regenerateUserTans, updateUser } from "../data/users.js";
 import { Octokit } from "@octokit/rest";
 import { createRepository } from "../helpers/github.js";
 import { isAuthenticated } from "../helpers/authHelper.js";
 import logger from "../helpers/logging.js";
+import { redirectToAdminTab } from "./admin.js";
 
 export function createUserRoutes(cosmosDb: Database, ghPat: string, tanKey: Buffer): express.Router {
   const router = express.Router();
 
-  router.get("/", async (req, res) => {
-    const searchQuery = req.query.search?.toString();
-    const users = await getAllUsers(cosmosDb, searchQuery);
-
-    res.render("users", { layout: 'adminLayout.hbs', users, searchQuery });
-  });
+  router.get("/", redirectToAdminTab("users"));
 
   router.get("/:userId", async (req, res) => {
     const userId = req.params.userId;
@@ -24,7 +20,7 @@ export function createUserRoutes(cosmosDb: Database, ghPat: string, tanKey: Buff
       return;
     }
 
-    res.render("user-details", { layout: 'adminLayout.hbs', user });
+    res.render("user-details", { layout: 'adminLayout.hbs', usersTab: true, user });
   });
 
   router.post("/action", async (req, res) => {
@@ -81,7 +77,7 @@ export function createUserRoutes(cosmosDb: Database, ghPat: string, tanKey: Buff
     if (operation === "generate") {
       res.redirect(`/users/${userId}`);
     } else {
-      res.redirect("/users");
+      res.redirect("/admin/users");
     }
   });
 

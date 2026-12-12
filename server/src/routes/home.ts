@@ -21,7 +21,7 @@ async function create(cosmosDb: Database): Promise<express.Router> {
   });
 
   router.get("/main", ensureAuthenticated, async (req, res) => {
-    const exercises = await getAllExercises(cosmosDb, undefined, true);
+    const exercises = await getAllExercises(cosmosDb, true);
 
     const categories = new Set(exercises.map(exercise => exercise.category ?? "Uncategorized"));
     const groupedExercises: { category: string, exercises: ExerciseWithId[] }[] = [];

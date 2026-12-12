@@ -1,21 +1,17 @@
 import express from "express";
 import { Database } from "@azure/cosmos";
-import { createExercise, deleteExercise, getAllExercises, getExerciseById, updateExercise } from "../data/exercises.js";
+import { createExercise, deleteExercise, getExerciseById, updateExercise } from "../data/exercises.js";
 import { ExerciseMasterData, ExerciseWithId } from "../data/model.js";
 import { saveFile } from "../helpers/github.js";
 import * as kv from "@azure/keyvault-secrets";
 import logger from "../helpers/logging.js";
 import { getUserById } from "../data/users.js";
+import { redirectToAdminTab } from "./admin.js";
 
 async function create(cosmosDb: Database, kv: kv.SecretClient): Promise<express.Router> {
   const router = express.Router();
 
-  router.get("/", async (req, res) => {
-    const searchQuery = req.query.search?.toString();
-    const exercises = await getAllExercises(cosmosDb, searchQuery);
-
-    res.render("exercises", { layout: 'adminLayout.hbs', exercises, searchQuery });
-  });
+  router.get("/", redirectToAdminTab("exercises"));
 
   router.get("/:exerciseId", async (req, res) => {
     const exerciseId = req.params.exerciseId;
@@ -35,7 +31,7 @@ async function create(cosmosDb: Database, kv: kv.SecretClient): Promise<express.
       }
     }
 
-    res.render("exercise-details", { layout: 'adminLayout.hbs', exercise });
+    res.render("exercise-details", { layout: 'adminLayout.hbs', exercisesTab: true, exercise });
   });
 
   router.post("/", async (req, res) => {
@@ -74,7 +70,7 @@ async function create(cosmosDb: Database, kv: kv.SecretClient): Promise<express.
       exercise.displayUntil = displayUntil;
       await updateExercise(cosmosDb, exercise);
     }
-    res.redirect("/exercises");
+    res.redirect("/admin/exercises");
   });
 
   // delete route
@@ -90,7 +86,7 @@ async function create(cosmosDb: Database, kv: kv.SecretClient): Promise<express.
     // delete exercise
     await deleteExercise(cosmosDb, exerciseId);
 
-    res.redirect("/exercises");
+    res.redirect("/admin/exercises");
   });
 
   return router;

@@ -7,6 +7,7 @@
 
 :root {
   --primary-color: #3a6e86;
+  --admin-color: #870000;
   --surface-color: #ffffff;
   --page-color: #f3f6f8;
   --text-color: #17252d;
@@ -27,6 +28,13 @@
   box-sizing: border-box;
 }
 
+.icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  vertical-align: -0.125em;
+}
+
 html,
 body {
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
@@ -42,7 +50,7 @@ body {
   white-space: nowrap;
 }
 
-span.link {
+button.link {
   cursor: pointer;
 }
 
@@ -57,10 +65,6 @@ h1.hero {
   background-color: var(--primary-color);
   color: white;
   height: 100px;
-
-  &.hero-admin {
-    background-color: #870000;
-  }
 }
 
 /***** Home view *****/
@@ -159,37 +163,6 @@ h1.hero {
   display: none !important;
 }
 
-.dashboard-admin {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: -12px 0 28px;
-  padding: 10px 12px;
-  border: 1px solid #ead4d4;
-  border-radius: 10px;
-  background: #fff8f8;
-  font-size: 0.9rem;
-
-  & span {
-    margin-right: auto;
-    color: #752525;
-    font-weight: 700;
-  }
-
-  & a {
-    padding: 7px 10px;
-    border-radius: 7px;
-    background: #750f19;
-    color: white;
-    text-decoration: none;
-    font-weight: 600;
-  }
-
-  & a:hover {
-    background: #560b12;
-  }
-}
-
 .dashboard-intro {
   max-width: 720px;
   margin-bottom: 24px;
@@ -222,11 +195,9 @@ h1.hero {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  margin-bottom: 18px;
-  padding: 14px 16px;
-  border: 1px solid #b8d9c5;
-  border-radius: 12px;
-  background: #f1fbf5;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
 
   & strong {
     display: block;
@@ -242,13 +213,26 @@ h1.hero {
 
   &.privacy-note-warning {
     border-color: #e7c478;
-    background: #fff9e9;
+
+    & strong {
+      color: var(--struggling-color);
+    }
+
+    & p {
+      color: var(--text-color);
+    }
   }
 }
 
 .privacy-note-icon {
+  flex: none;
+  color: #175c34;
   font-size: 1.15rem;
   line-height: 1.4;
+}
+
+.privacy-note-warning .privacy-note-icon {
+  color: var(--struggling-color);
 }
 
 .progress-panel {
@@ -656,19 +640,6 @@ h1.hero {
     padding-top: 24px;
   }
 
-  .dashboard-admin {
-    align-items: stretch;
-    flex-direction: column;
-
-    & span {
-      margin-right: 0;
-    }
-  }
-
-  .privacy-note {
-    padding: 13px;
-  }
-
   .progress-panel {
     padding: 17px;
   }
@@ -709,54 +680,133 @@ h1.hero {
 
 /* Users, Exercises and TANs views */
 
-#admin-actions {
-  width: fit-content;
-  padding: 0;
-  margin: 0 auto 20px auto;
+.admin-dashboard {
+  --primary-color: var(--admin-color);
+  --admin-hover-color: #650000;
+  --admin-tint: #fff8f8;
+  accent-color: var(--primary-color);
+  color: var(--text-color);
+  padding-top: 16px;
 
-  &:not(:last-child) {
-    margin-bottom: 20px;
+  & > h2 {
+    margin: 24px 0 12px;
   }
 
-  &>* {
-    margin: 0;
-  }
-}
-
-#search-form {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: 1fr;
-  width: 200px;
-  margin: 0 auto 20px auto;
-
-  &>* {
-    margin: 0;
+  & :is(a, button, input):focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
   }
 }
 
-#new-exercise-form {
+.admin-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-color);
 
-  &>* {
-    margin: 0;
-    width: 100%;
-    height: 100%;
+  & a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 16px;
+    border-bottom: 3px solid transparent;
+    color: var(--muted-color);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  & a:hover {
+    background-color: var(--page-color);
+    color: var(--text-color);
+  }
+
+  & a[aria-current] {
+    border-bottom-color: var(--admin-color);
+    background-color: var(--admin-tint);
+    color: var(--admin-color);
+  }
+
+  & a:focus-visible {
+    outline: 2px solid var(--admin-color);
+    outline-offset: -2px;
   }
 }
 
-#user-list {
-  display: grid;
-  gap: 10px;
-  grid-template-columns: 1fr;
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  & .pr {
+    margin: 0;
+  }
+
+  & > .pr {
+    background-color: var(--primary-color);
+    color: var(--surface-color);
+  }
+
+  & > .pr:hover {
+    background-color: var(--admin-hover-color);
+    border-color: var(--admin-hover-color);
+  }
+}
+
+.admin-search {
+  display: flex;
   width: 100%;
-  padding: 0;
+  max-width: 22rem;
   margin: 0;
-  overflow-x: scroll;
 
-  &>#generateTans {
-    margin: 0 auto 20px auto;
-    width: 200px;
+  & input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--primary-color);
+    border-inline-end: 0;
+    border-start-start-radius: 8px;
+    border-end-start-radius: 8px;
+    background-color: var(--surface-color);
+    color: inherit;
+    font: inherit;
   }
+
+  & button {
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 1px solid var(--primary-color);
+    border-start-end-radius: 8px;
+    border-end-end-radius: 8px;
+    background-color: var(--primary-color);
+    color: var(--surface-color);
+    font-size: 1.125rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--admin-hover-color);
+      background-color: var(--admin-hover-color);
+    }
+
+    &:focus-visible {
+      outline-color: var(--surface-color);
+      outline-offset: -4px;
+    }
+  }
+}
+
+.admin-dashboard .table-scroller {
+  overflow-x: auto;
+}
+
+.admin-sort-hint {
+  margin: 0 0 8px;
+  color: var(--muted-color);
+  font-size: 0.875rem;
 }
 
 .table-scroller {
@@ -772,6 +822,21 @@ h1.hero {
     border: 1px solid black;
     padding: 10px;
     white-space: nowrap;
+
+    &.sortable {
+      user-select: none;
+      position: relative;
+
+      &:hover {
+        background-color: #cccccc;
+      }
+
+      .sort-indicator {
+        font-size: 0.8em;
+        margin-left: 5px;
+        color: var(--primary-color);
+      }
+    }
   }
 
   & td {
@@ -798,17 +863,21 @@ h1.hero {
       height: 100%;
 
       & a,
-      & span.link {
-        color: black;
+      & button.link {
+        display: inline-grid;
+        place-items: center;
+        color: var(--primary-color);
         text-decoration: none;
-        background-color: #f9f9f9;
-        padding: 5px 10px;
+        background-color: var(--surface-color);
+        padding: 0;
         border-radius: 5px;
-        border: 1px solid black;
-        width: 40px;
+        border: 1px solid var(--primary-color);
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
 
         &:hover {
-          background-color: #e0e0e0;
+          background-color: var(--admin-tint);
         }
       }
     }
@@ -837,36 +906,82 @@ form.edit {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
+  }
 
-    &>input[type="submit"],
-    &>button {
-      padding: 10px;
-      border: 1px solid black;
-      border-radius: 5px;
-      background-color: #f9f9f9;
-      cursor: pointer;
+  & button {
+    padding: 10px;
+    border: 1px solid var(--primary-color);
+    border-radius: 5px;
+    background-color: var(--surface-color);
+    color: var(--primary-color);
+    cursor: pointer;
 
-      &:hover {
-        background-color: #e0e0e0;
-      }
+    &:hover {
+      background-color: var(--admin-tint);
     }
   }
 }
 
-/***** Footer *****/
-footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100vw;
-  background-color: #1d1d1d;
-  text-align: center;
-  padding: 10px;
+.admin-dashboard :is(form.edit > button, form.edit #save, #delete-exercise-dialog #yes) {
+  border-color: var(--primary-color);
+  background-color: var(--primary-color);
+  color: var(--surface-color);
+
+  &:hover {
+    border-color: var(--admin-hover-color);
+    background-color: var(--admin-hover-color);
+  }
+}
+
+/***** Authenticated page navigation *****/
+.app-page {
+  margin: 0;
+  padding: 0 0 32px;
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  min-height: 100px;
+  padding: 32px 10px 12px;
+  background-color: var(--primary-color);
+  color: white;
+
+  & h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.app-header-admin {
+  background-color: var(--admin-color);
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 4px;
+  margin-inline-start: auto;
 
   & a {
-    color: white;
-    text-decoration: none;
-    margin: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    color: inherit;
+    font-size: 0.9375rem;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  & a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
   }
 }
 
@@ -891,7 +1006,7 @@ footer {
   transition: all 0.3s ease;
 
   &:hover {
-    background-color: #3a6e86;
+    background-color: var(--primary-color);
     color: white;
   }
 
