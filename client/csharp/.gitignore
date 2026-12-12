@@ -1,0 +1,5 @@
+# Published by npm run build:csharp-runner
+public/runner/
+runner/publish/
+# Traces of failed Playwright tests
+test-results/

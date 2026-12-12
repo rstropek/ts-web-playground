@@ -8,7 +8,7 @@ export type File = {
 /**
  * Sample solution of an exercise.
  *
- * A single string is the URL of the solution for _index.ts_. Exercises whose
+ * A single string is the URL of the solution for the main file (_index.ts_). Exercises whose
  * solution spans multiple modules use a map of file name to solution URL.
  */
 export type SampleSolution = string | { [fileName: string]: string };
@@ -22,14 +22,15 @@ export type Exercise = {
 
 /** Turn both supported _sampleSolution_ notations into a file name to URL map. */
 export function normalizeSampleSolution(
-  sampleSolution: SampleSolution | undefined
+  sampleSolution: SampleSolution | undefined,
+  mainFile = "index.ts"
 ): { [fileName: string]: string } {
   if (!sampleSolution) {
     return {};
   }
 
   if (typeof sampleSolution === "string") {
-    return { "index.ts": sampleSolution };
+    return { [mainFile]: sampleSolution };
   }
 
   return sampleSolution;

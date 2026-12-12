@@ -1,0 +1,40 @@
+title: "Grades"
+descriptionMd: |
+  # Grades
+
+  _grades.csv_ contains the names and grades of a class. Print the average grade and the names of all students with a grade better than the average.
+
+  The program consists of multiple files: _Student.cs_ is given, write your code in _Program.cs_.
+
+  ## Tips
+
+  * `File.ReadAllLines("grades.csv")` returns the lines of the file.
+  * The first line contains the column names.
+files:
+  "Program.cs":
+    content: |
+      foreach (string line in File.ReadAllLines("grades.csv").Skip(1))
+      {
+          Student student = Student.Parse(line);
+          Console.WriteLine($"{student.Name}: {student.Grade}");
+      }
+    isEditable: true
+  "Student.cs":
+    content: |
+      record Student(string Name, int Grade)
+      {
+          public static Student Parse(string line)
+          {
+              string[] parts = line.Split(',');
+              return new Student(parts[0], int.Parse(parts[1]));
+          }
+      }
+    isEditable: false
+  "grades.csv":
+    content: |
+      Name,Grade
+      Anna,1
+      Ben,3
+      Clara,2
+      David,4
+    isEditable: false

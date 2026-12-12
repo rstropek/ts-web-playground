@@ -1,0 +1,112 @@
+title: "Credit Card Checker"
+descriptionMd: |
+  # Credit Card Checker
+
+  If you mistype a digit of your credit card number in an online shop, the shop notices it immediately. This works because the last digit is a _check digit_ that is calculated from all the others. In this exercise, you write methods that check credit card numbers.
+
+  The starter code contains four methods that you have to implement. It also contains checks that tell you whether your methods work (✅ or ❌).
+
+  **Important**: Implement the methods step-by-step starting with the topmost (_IsAllDigits_). Once you have implemented a method, run the program. If all its checks are ok, proceed with the next method.
+
+  ## Level 1: Helper Methods
+
+  | Method | Returns | Example |
+  | --- | --- | --- |
+  | `IsAllDigits` | Whether a text consists only of digits | `"12a4"` → `false` |
+  | `RemoveCharacter` | The text without a certain character | `"12 34"`, `' '` → `"1234"` |
+  | `DigitSum` | The sum of all digits of a number | `18` → 1 + 8 = `9` |
+
+  Use loops. Do **not** use ready-made methods like `Replace`.
+
+  ## Level 2: Checking the Number
+
+  Implement _IsValidCardNumber_. **Call the methods from level 1** instead of writing the same code again.
+
+  1. Remove all spaces. A number that does not consist of exactly 16 digits is invalid.
+  2. Go through all 16 digits. Double the 1st, 3rd, 5th, ... digit and take the digit sum of the result. Leave the other digits as they are.
+  3. Add everything up. The number is valid if the sum is divisible by 10.
+
+  Example:
+
+  ```text
+  Number   2  7  1  8    2  8  1  8    2  8  4  5    8  5  6  7
+  Doubled  4     2       4     2       4     8      16    12
+  Add      4  7  2  8    4  8  2  8    4  8  8  5    7  5  3  7   = 90 → valid
+  ```
+
+  ## Level 3: The Online Shop
+
+  Below the checks, ask the user for card numbers until they enter an empty line. Print in green or red whether the number is valid.
+
+  ## Tips
+
+  * `text[i] - '0'` turns the digit at position `i` into a number.
+  * `number % 10` is the last digit of a number, `number / 10` is the number without its last digit.
+  * _Checks.cs_ contains the code that prints ✅ and ❌. You do not need to change or understand it.
+sampleSolution: "credit-card-checker.cs"
+files:
+  "Program.cs":
+    content: |
+      Check.Result(IsAllDigits("1234"), true);
+      Check.Result(IsAllDigits("12a4"), false);
+
+      Check.Result(RemoveCharacter("12 34 56", ' '), "123456");
+      Check.Result(RemoveCharacter("banana", 'a'), "bnn");
+
+      Check.Result(DigitSum(7), 7);
+      Check.Result(DigitSum(18), 9);
+
+      Check.Result(IsValidCardNumber("2718 2818 2845 8567"), true);
+      Check.Result(IsValidCardNumber("2718 2818 2845 8568"), false);
+      Check.Result(IsValidCardNumber("2718 2818"), false);
+      Check.Result(IsValidCardNumber("2718 2818 2845 856x"), false);
+
+      // <<< Level 3: Ask for card numbers here
+
+      /// <summary>Checks whether a text consists only of digits.</summary>
+      /// <param name="text">Text to check (e.g. "1234")</param>
+      /// <returns>true if all characters are digits, otherwise false</returns>
+      static bool IsAllDigits(string text)
+      {
+          return false; // <<< Remove this line and implement the method
+      }
+
+      /// <summary>Removes a character from a text.</summary>
+      /// <param name="text">Original text (e.g. "12 34")</param>
+      /// <param name="characterToRemove">Character to remove (e.g. ' ')</param>
+      /// <returns>The text without the character (e.g. "1234")</returns>
+      static string RemoveCharacter(string text, char characterToRemove)
+      {
+          return ""; // <<< Remove this line and implement the method
+      }
+
+      /// <summary>Calculates the sum of all digits of a number.</summary>
+      /// <param name="number">A positive number (e.g. 18)</param>
+      /// <returns>The sum of the digits (e.g. 9)</returns>
+      static int DigitSum(int number)
+      {
+          return -1; // <<< Remove this line and implement the method
+      }
+
+      /// <summary>Checks whether a credit card number is valid.</summary>
+      /// <param name="cardNumber">Card number, may contain spaces (e.g. "2718 2818 2845 8567")</param>
+      /// <returns>true if the number is valid, otherwise false</returns>
+      static bool IsValidCardNumber(string cardNumber)
+      {
+          return false; // <<< Remove this line and implement the method
+      }
+    isEditable: true
+  "Checks.cs":
+    content: |
+      using System.Runtime.CompilerServices;
+
+      static class Check
+      {
+          // The compiler fills in the parameter call with the code of the first argument.
+          public static void Result(object actual, object expected, [CallerArgumentExpression(nameof(actual))] string call = "")
+          {
+              bool ok = actual.Equals(expected);
+              Console.WriteLine($"{(ok ? "✅" : "❌")} {call}: {actual}{(ok ? "" : $", expected {expected}")}");
+          }
+      }
+    isEditable: false

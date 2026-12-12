@@ -1,6 +1,7 @@
 import type * as monaco from "monaco-editor";
 import type { Files } from "../files";
-import { renderMarkdown, summarizeToolCall } from "./rendering";
+import { renderMarkdown } from "../markdown";
+import { summarizeToolCall } from "./rendering";
 import { clearStoredApiKey, getStoredApiKey, setStoredApiKey } from "./key-storage";
 import { createAgentTools } from "./tools";
 import { AgentController, verifyApiKey, type KeyCheckResult } from "./transport";

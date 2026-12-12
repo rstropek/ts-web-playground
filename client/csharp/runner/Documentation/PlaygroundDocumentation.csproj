@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Contains nothing but Microsoft's descriptions of common libraries, see LibraryDocumentation.cs. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Library Include="System.Runtime;System.Console;System.Linq;System.Collections;System.Collections.Concurrent" />
+    <Library Include="System.Collections.Immutable;System.Memory;System.Net.Http;System.Net.Http.Json;System.Runtime.Numerics" />
+    <Library Include="System.Text.Json;System.Text.RegularExpressions;System.Threading" />
+  </ItemGroup>
+  <!-- The descriptions come with the SDK, next to the reference assemblies. -->
+  <Target Name="EmbedDescriptions" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveTargetingPackAssets">
+    <PropertyGroup>
+      <DescriptionFolder>@(ResolvedTargetingPack->WithMetadataValue('Identity', 'Microsoft.NETCore.App')->'%(Path)')/ref/net10.0</DescriptionFolder>
+    </PropertyGroup>
+    <ItemGroup>
+      <Description Include="@(Library->'$(DescriptionFolder)/%(Identity).xml')" />
+      <EmbeddedResource Include="@(Description)" LogicalName="%(Filename)%(Extension)" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,0 +1,64 @@
+title: "Christmas Tree"
+descriptionMd: |
+  # Christmas Tree
+
+  In this exercise, you must draw a Christmas tree in the console. It must look like this:
+
+  ```text
+              *
+              #
+             ###
+            ##o##
+           #######
+          ####o####
+         ###########
+        ##o##########
+       ##########o####
+      #################
+     ####o##############
+    ###############o#####
+   #######################
+             |||
+             |||
+  ```
+
+  ## Level 1: Drawing the Tree
+
+  Draw the tree without the balls (`o`). Use **nested _for_ loops** and follow these rules:
+
+  1. The tip of the tree is a single `*`.
+  2. The crown below consists of `HEIGHT` rows. The first row has one `#`. Every other row has two more than the row above.
+  3. The trunk consists of `TRUNK_HEIGHT` rows with `TRUNK_WIDTH` times `|`.
+  4. The tree must be symmetrical. Every row therefore starts with the right number of spaces.
+
+  The size of the tree must be controlled only by the constants. Change `HEIGHT` to 5 and to 15 to check whether your tree still looks right.
+
+  ## Level 2: Colors and Balls
+
+  Draw the tip in yellow, the crown in green, and the trunk in dark red.
+
+  Then decorate the tree: Every `#` has a chance of 1 in 8 to become a ball (`o`) instead. Each ball gets a random color.
+
+  ## Level 3 (Advanced): Blinking Lights
+
+  Draw the tree again and again, so that the balls seem to blink. Stop when the user presses a key.
+
+  ## Tips
+
+  * `Console.Write("#")` stays in the same line, `Console.WriteLine()` starts a new one.
+  * On paper, write down the number of spaces and the number of `#` for the first four rows. How do you calculate them from the row number?
+  * `Console.ForegroundColor = ConsoleColor.Green;` changes the color of everything you write from then on.
+  * `Random.Shared.Next(8)` returns a random number from 0 to 7.
+  * For level 3, you need `Console.SetCursorPosition(0, 0)` to go back to the top left corner, `Thread.Sleep(400)` to wait 400 milliseconds, and `Console.KeyAvailable` to find out whether a key has been pressed.
+sampleSolution: "christmas-tree.cs"
+files:
+  "Program.cs":
+    content: |
+      const int HEIGHT = 12; // Number of rows of the crown
+      const int TRUNK_WIDTH = 3;
+      const int TRUNK_HEIGHT = 2;
+
+      Console.Clear();
+
+      // <<< Draw the tree here
+    isEditable: true

@@ -7,11 +7,12 @@ import { mountLocalSaves } from "./local-saves";
 import Split from "split.js";
 import { compile } from "./compile";
 import purify from "dompurify";
-import { renderMarkdownToHtml } from "./markdown";
+import { renderMarkdown } from "./markdown";
 import { mountAgentView } from "./agent/view";
 import { initThemes } from "./theme";
 import { getEditorFontSize, mountSettingsDialog, onEditorFontSizeChange } from "./settings";
 import { buildDownload, saveDownload } from "./download";
+import { loadPlaygroundUser, type PlaygroundUser } from "./user";
 
 const editor = document.getElementById("editor")! as HTMLDivElement;
 const run = document.getElementById("run")! as HTMLButtonElement;
@@ -168,36 +169,6 @@ if (!exerciseUrl) {
   message.showModal();
 }
 
-type PlaygroundUser = {
-  userId: string;
-  firstName?: string;
-  repository?: string;
-  canSaveToCloud: boolean;
-};
-
-async function loadPlaygroundUser(): Promise<PlaygroundUser | null | undefined> {
-  try {
-    const response = await fetch("/me", { cache: "no-store", signal: AbortSignal.timeout(5000) });
-    if (response.status === 403) return null;
-    if (response.status === 404 && !response.headers.get("Content-Type")?.includes("application/json")) {
-      return null; // The standalone client has no /me route.
-    }
-    if (!response.ok && response.status !== 404) return undefined;
-
-    const data: Partial<PlaygroundUser> = await response.json();
-    if (typeof data?.userId === "string" && data.userId) {
-      return {
-        userId: data.userId,
-        firstName: data.firstName,
-        repository: data.repository,
-        canSaveToCloud: response.ok && !!data.repository?.trim(),
-      };
-    }
-  } catch {
-    // Keep the editor usable without recovering or sharing a draft under an unknown identity.
-  }
-}
-
 export const playgroundReady = exerciseUrl
   ? Promise.all([loadExercise(exerciseUrl), loadPlaygroundUser()])
     .then(([exercise, user]) => mountExercise(exercise, exerciseUrl, user))
@@ -251,7 +222,7 @@ function mountExercise(ex1: Exercise, exerciseUrl: string, user: PlaygroundUser 
   });
 
   title.innerText = purify.sanitize(ex1.title);
-  spec.innerHTML = renderMarkdownToHtml(ex1.descriptionMd);
+  void renderMarkdown(spec, ex1.descriptionMd, monaco);
 
   monaco.typescript.typescriptDefaults.setCompilerOptions({
     target: monaco.typescript.ScriptTarget.ESNext,

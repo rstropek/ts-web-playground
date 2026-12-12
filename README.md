@@ -24,8 +24,10 @@ Redis stores sessions; Cosmos DB stores users and exercise metadata, not the YAM
 | Path | Role | Primary entry point |
 | --- | --- | --- |
 | `client/` | Vite SPA: Monaco editor, YAML loading, in-browser compilation, iframe output, local/cloud saves | `client/src/main.ts` |
+| `client/csharp/` | Experimental standalone C# console playground, see its [README](client/csharp/README.md) | `client/csharp/src/main.ts` |
 | `server/` | Express app: menus, authentication, admin UI, proxies, GitHub persistence, and client reverse proxy | `server/src/main.ts` |
 | `exercises/` | Versioned YAML exercise definitions, reference solutions, and media, grouped by topic | `exercises/emptyPlayground.yaml` |
+| `exercises_cs/` | Exercises and reference solutions for the experimental C# playground | `exercises_cs/0050-Loops/christmas-tree.yaml` |
 | `exercises/devenv/` | Minimal Vite+p5.js project for developing or debugging a sketch outside the platform | `exercises/devenv/src/index.ts` |
 | `github/` | Standalone GitHub API experiment with hard-coded sample targets; not used by the production app | `github/app.ts` |
 | `.github/workflows/` | Path-filtered Docker builds pushed to Docker Hub with the `latest` tag | `client.yaml`, `server.yaml` |
@@ -145,7 +147,7 @@ Important contracts:
 - All `.ts` files are compiled. Emitted scripts other than `index.js` replace `{{topScripts}}`; `index.js` replaces `{{bodyScripts}}`.
 - `{{p5Source}}` resolves to the current origin's `/libs/p5.min.js`.
 - The platform uses p5.js 2. Asset loaders return promises, so load assets in an `async function setup()` with `await loadImage(...)`, `await loadFont(...)`, and similar calls; p5.js 1's `preload()` lifecycle is not available.
-- `descriptionMd` is rendered with Marked and sanitized with DOMPurify. HTTPS images in the rendered HTML are routed through the authenticated image proxy.
+- `descriptionMd` is rendered with Marked and sanitized with DOMPurify. Code blocks are highlighted by Monaco with the editor theme. HTTPS images in the rendered HTML are routed through the authenticated image proxy.
 - `isEditable` controls Monaco read-only state and whether a file is saved to GitHub.
 - `sampleSolution` enables the destructive “Load Solution” action. A single URL is the solution for `index.ts`. Exercises whose solution spans several modules use a map instead:
 

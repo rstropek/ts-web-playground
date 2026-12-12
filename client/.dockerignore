@@ -4,3 +4,9 @@ node_modules
 Dockerfile
 .dockerignore
 .editorconfig
+
+csharp/runner/**/bin
+csharp/runner/**/obj
+csharp/runner/publish
+csharp/public/runner
+csharp/test-results

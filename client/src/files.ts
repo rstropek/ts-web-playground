@@ -16,6 +16,9 @@ export class EditorFile {
       case "ts":
         this.language = "typescript";
         break;
+      case "cs":
+        this.language = "csharp";
+        break;
       case "js":
         this.language = "javascript";
         break;

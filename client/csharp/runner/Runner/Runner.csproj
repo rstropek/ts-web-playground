@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Student code may use any part of the class library, so nothing can be trimmed. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <!-- Full exception messages instead of resource keys. -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <!-- Same number and date formats on every computer, and no ICU data to download. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Features" Version="5.0.0" />
+    <PackageReference Include="Basic.Reference.Assemblies.Net100" Version="1.8.4" />
+    <ProjectReference Include="../Console/PlaygroundConsole.csproj" />
+    <ProjectReference Include="../Documentation/PlaygroundDocumentation.csproj" />
+  </ItemGroup>
+  <!-- Only needed for IntelliSense. worker.js loads them once programs can already run. -->
+  <ItemGroup>
+    <BlazorWebAssemblyLazyLoad Include="PlaygroundDocumentation.wasm" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.Workspaces.wasm" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.CSharp.Workspaces.wasm" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.Features.wasm" />
+    <BlazorWebAssemblyLazyLoad Include="Microsoft.CodeAnalysis.CSharp.Features.wasm" />
+  </ItemGroup>
+  <!-- The compiler needs PlaygroundConsole.dll as a reference, too. -->
+  <Target Name="EmbedPlaygroundConsole" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <EmbeddedResource Include="../Console/bin/$(Configuration)/net10.0/PlaygroundConsole.dll"
+                        LogicalName="PlaygroundConsole.dll" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+</Project>

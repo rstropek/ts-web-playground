@@ -1,0 +1,15 @@
+title: "Empty C# Playground"
+descriptionMd: |
+  # Empty C# Playground
+
+  Write your program in _Program.cs_ and select **Run**.
+
+  ## Tips
+
+  * `Console.ReadLine()` waits until you enter a line in the console.
+  * Select **Stop** or press Ctrl+C in the console to end a program, e.g. if it is caught in an endless loop.
+files:
+  "Program.cs":
+    content: |
+      Console.WriteLine("Hello, World!");
+    isEditable: true

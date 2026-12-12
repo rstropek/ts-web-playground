@@ -1,4 +1,5 @@
 import * as monaco from "monaco-editor";
+import { refreshCodeBlocks } from "./markdown";
 import { getThemeId, setThemeId } from "./settings";
 
 // The Monaco color themes offered in the settings dialog. The matching JSON
@@ -125,14 +126,15 @@ export function initThemes() {
     }
 
     monaco.editor.setTheme(themeName);
+    void refreshCodeBlocks(monaco);
 
     setThemeId(themeName);
     applyThemeColors(themeData);
 
     // The result iframe is a document of its own, so the custom properties do
-    // not reach it.
-    const iframe = document.getElementById("result-frame")! as HTMLIFrameElement;
-    iframe.contentDocument!.body.style.backgroundColor = themeData.colors["editor.background"];
+    // not reach it. The C# playground has none.
+    const iframe = document.getElementById("result-frame") as HTMLIFrameElement | null;
+    if (iframe) iframe.contentDocument!.body.style.backgroundColor = themeData.colors["editor.background"];
   });
 
   themeSelect.value = getThemeId();

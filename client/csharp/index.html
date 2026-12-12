@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C# Playground</title>
+  <link rel="stylesheet" href="/src/csharp.css" />
+</head>
+
+<body>
+  <div id="startup" class="playground-frame">
+    <header class="playground-bar">C# Playground</header>
+    <div id="startup-content">
+      <l-ring size="32" stroke="3" color="currentColor" aria-hidden="true"></l-ring>
+      <p id="startup-status" role="status">Loading playground…</p>
+      <progress id="startup-progress" aria-label="Loading C#" value="0"></progress>
+      <button id="startup-retry" type="button" hidden>Retry</button>
+    </div>
+  </div>
+  <div id="app-container" class="playground-frame" data-active-view="code" style="visibility: hidden" inert>
+    <div id="top-bar" class="playground-bar">
+      <div class="left">
+        <button id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+        <select id="fileNames" aria-label="File"></select>
+        <button id="run" disabled>Loading…</button>
+        <div id="burger-menu">
+          <button id="localSaves">Local saves</button>
+          <button id="download">Download</button>
+          <button id="loadSolution" hidden>Load Solution</button>
+        </div>
+      </div>
+      <div class="centered">
+        <div id="title">C# Playground</div>
+        <div id="draft-status" role="status"></div>
+      </div>
+      <div class="right">
+        <div id="result-selector" class="select-left selected">Console</div><div id="spec-selector" class="select-right">Spec</div>
+      </div>
+      <!-- Outside .right on purpose: .right is hidden below 767px, the gear must stay reachable. -->
+      <button id="settings" type="button" aria-label="Settings" aria-haspopup="dialog">⚙</button>
+    </div>
+    <nav id="view-navigation" aria-label="Playground views">
+      <button id="code-view-button" type="button" aria-pressed="true" aria-controls="editor">Code</button>
+      <button id="result-view-button" type="button" aria-pressed="false" aria-controls="terminal">Console</button>
+      <button id="spec-view-button" type="button" aria-pressed="false" aria-controls="spec">Spec</button>
+    </nav>
+    <div id="content">
+      <div id="editor"></div>
+      <div id="result-area">
+        <div id="terminal"></div>
+        <div id="spec"></div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="openDialog">
+    <h2>C# Playground</h2>
+    <form id="openForm">
+      <div class="dialog-body">
+        <div id="openError" role="alert" hidden></div>
+        <label for="openUrl">URL of the exercise (YAML)</label>
+        <input id="openUrl" type="text" inputmode="url" placeholder="https://…/exercise.yaml" required>
+      </div>
+      <div class="dialog-actions">
+        <button id="openEmpty" type="button">Empty playground</button>
+        <button type="submit">Open</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="message">
+    <p></p>
+    <button id="ok">Ok</button>
+  </dialog>
+
+  <dialog id="saveDialog">
+    <h3>Local Saves</h3>
+    <p>Saves include all editable files and stay in this browser. Saving under an existing name replaces that save.</p>
+    <h4><label for="localSaveSelect">Load a save</label></h4>
+    <select id="localSaveSelect"></select>
+    <button id="loadLocalSave">Load</button>
+    <button id="deleteLocalSave">Delete</button>
+    <br>
+    <h4><label for="localSaveName">Save editable files</label></h4>
+    <input id="localSaveName" type="text" placeholder="Save name">
+    <button id="saveLocalSave">Save</button>
+    <br>
+    <button id="cancelSave">Cancel</button>
+    <div id="localSaveStatus" role="status"></div>
+  </dialog>
+
+  <dialog id="settingsDialog">
+    <h2>Settings</h2>
+    <div class="dialog-body">
+      <div class="setting-row">
+        <label for="theme">Editor theme</label>
+        <select id="theme"></select>
+      </div>
+      <div class="setting-row">
+        <label for="editorFontSize">Editor font size</label>
+        <input id="editorFontSize" type="number" min="8" max="40" step="1" inputmode="numeric">
+      </div>
+    </div>
+    <form method="dialog" class="dialog-actions">
+      <button value="close">Close</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="/src/startup.ts"></script>
+</body>
+
+</html>

@@ -522,7 +522,7 @@ select {
 }
 
 #spec {
-  padding: 10px;
+  padding: 16px 20px;
   margin-bottom: 5px;
   overflow-y: auto;
   height: 100%;
@@ -549,6 +549,176 @@ select {
 #agent a,
 #spec a {
   color: color-mix(in srgb, #2f7fd0 60%, var(--editor-fg-color));
+}
+
+/* Rendered markdown: the exercise spec and the answers of the agent. */
+.markdown {
+  line-height: 1.55;
+  overflow-wrap: break-word;
+
+  & > :first-child {
+    margin-top: 0;
+  }
+
+  & > :last-child {
+    margin-bottom: 0;
+  }
+
+  & h1,
+  & h2,
+  & h3,
+  & h4 {
+    margin: 1.5em 0 0.6em;
+    line-height: 1.25;
+  }
+
+  & h1 {
+    font-size: 1.7em;
+  }
+
+  & h2 {
+    padding-bottom: 0.25em;
+    border-bottom: 1px solid var(--editor-border-color);
+    font-size: 1.35em;
+  }
+
+  & h3 {
+    font-size: 1.15em;
+  }
+
+  & h4 {
+    font-size: 1em;
+  }
+
+  & p,
+  & ul,
+  & ol,
+  & table,
+  & blockquote {
+    margin: 0 0 1em;
+  }
+
+  & ul,
+  & ol {
+    padding-left: 1.7em;
+  }
+
+  & li {
+    margin: 0.25em 0;
+  }
+
+  & li > :is(p, ul, ol) {
+    margin: 0.25em 0;
+  }
+
+  & strong {
+    font-weight: 700;
+  }
+
+  & img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  & hr {
+    margin: 1.5em 0;
+    border: none;
+    border-top: 1px solid var(--editor-border-color);
+  }
+
+  & blockquote {
+    padding: 0.1em 1em;
+    border-left: 4px solid var(--top-bar-border-color);
+    color: var(--editor-muted-color);
+
+    & > :last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  /* As a block, a wide table scrolls on its own instead of the whole pane. */
+  & table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+
+  & th,
+  & td {
+    padding: 6px 12px;
+    border: 1px solid var(--editor-border-color);
+    overflow-wrap: normal;
+  }
+
+  & th {
+    background: var(--editor-raised-color);
+  }
+
+  & th:not([align]) {
+    text-align: left;
+  }
+
+  & tbody tr:nth-child(even) {
+    background: var(--editor-surface-color);
+  }
+
+  & code {
+    font-family: Consolas, Menlo, "DejaVu Sans Mono", monospace;
+    font-size: 0.9em;
+  }
+
+  & :not(pre) > code {
+    padding: 0.15em 0.35em;
+    border-radius: 4px;
+    background: var(--editor-raised-color);
+  }
+}
+
+.code-block {
+  margin: 1em 0;
+  border: 1px solid var(--editor-border-color);
+  border-radius: 6px;
+  overflow: hidden;
+
+  & pre {
+    margin: 0;
+    padding: 10px 12px;
+    overflow-x: auto;
+    /* Monaco colorizes the snippets with the active theme's token colors, so
+       the code has to sit on the editor background those were picked for. */
+    background: var(--editor-bg-color);
+  }
+
+  & code {
+    white-space: pre;
+  }
+}
+
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 4px 3px 12px;
+  background: var(--editor-raised-color);
+  color: var(--editor-muted-color);
+  font-size: 12px;
+}
+
+:is(#agent, #spec) .code-block-copy {
+  padding: 2px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--editor-border-color);
+    color: var(--editor-fg-color);
+  }
 }
 
 .agent-key-form {
@@ -688,34 +858,6 @@ select {
 
 .agent-message-assistant > :last-child {
   margin-bottom: 0;
-}
-
-.agent-code-block-wrapper {
-  position: relative;
-  margin: 1em 0;
-}
-
-/* Monaco colorizes the snippets with the active theme's token colors, so the
-   block has to sit on the editor background those colors were picked for. */
-.agent-code-block {
-  overflow-x: auto;
-  margin: 0;
-  padding: 34px 12px 12px;
-  border: 1px solid var(--editor-border-color);
-  border-radius: 6px;
-  background: var(--editor-bg-color);
-}
-
-.agent-code-block code {
-  white-space: pre;
-}
-
-#agent .agent-code-copy {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  padding: 3px 8px;
-  font-size: 12px;
 }
 
 .agent-tool-call {

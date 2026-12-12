@@ -1,0 +1,46 @@
+/* Additions to ../../src/style.css for the C# playground. */
+@import "../../src/style.css";
+
+#startup-progress {
+  width: min(260px, 70vw);
+  accent-color: var(--top-bar-bg-color);
+}
+
+#terminal {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 8px 0 8px 10px;
+  background-color: var(--editor-bg-color);
+}
+
+#spec {
+  margin-bottom: 0;
+  background-color: var(--editor-bg-color);
+}
+
+#app-container[data-active-view="spec"] #terminal {
+  display: none;
+}
+
+#result-area {
+  min-width: 0;
+}
+
+#top-bar button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+#top-bar #run.running {
+  background-color: #b23b3b;
+  border-color: #d06060;
+}
+
+#openUrl {
+  width: 100%;
+}
+
+#openError {
+  color: #a32020;
+  overflow-wrap: anywhere;
+}

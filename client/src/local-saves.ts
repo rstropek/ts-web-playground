@@ -1,9 +1,5 @@
 import type { Files } from "./files";
 
-// Legacy values are arbitrary source text and may themselves be valid JSON.
-const legacyPrefix = "code_";
-const savePrefix = "playground_save_";
-
 function readSnapshot(value: string): [string, string][] {
   const snapshot: unknown = JSON.parse(value);
   if (snapshot === null || typeof snapshot !== "object" || Array.isArray(snapshot)) {
@@ -20,8 +16,13 @@ export function mountLocalSaves(
   openButton: HTMLButtonElement,
   files: Files,
   activeFile: HTMLSelectElement,
-  onLoad: (restoredFiles: string[]) => void
+  onLoad: (restoredFiles: string[]) => void,
+  /** Keeps the saves of another playground on the same origin apart. */
+  namespace = ""
 ) {
+  // Legacy values are arbitrary source text and may themselves be valid JSON.
+  const legacyPrefix = `${namespace}code_`;
+  const savePrefix = `${namespace}playground_save_`;
   const dialog = document.getElementById("saveDialog") as HTMLDialogElement;
   const saves = document.getElementById("localSaveSelect") as HTMLSelectElement;
   const nameInput = document.getElementById("localSaveName") as HTMLInputElement;

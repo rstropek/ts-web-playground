@@ -1,0 +1,29 @@
+title: "Guess the Number"
+descriptionMd: |
+  # Guess the Number
+
+  The program picks a secret number between 1 and 100. The player has to find it.
+
+  ## Requirements
+
+  * Ask for a guess until the player has found the number.
+  * After each guess, print whether the secret number is _higher_ (yellow) or _lower_ (cyan).
+  * Print the number of attempts in green at the end.
+  * If the input is not a number, ask again. It does not count as an attempt.
+
+  ## Tips
+
+  * `Random.Shared.Next(1, 101)` returns a random number from 1 to 100.
+  * `int.TryParse` tells you whether a text is a number.
+  * Set `Console.ForegroundColor` to change the color and call `Console.ResetColor()` afterwards.
+sampleSolution: "guess-the-number.cs"
+files:
+  "Program.cs":
+    content: |
+      int secret = Random.Shared.Next(1, 101);
+
+      Console.Write("Your guess: ");
+      string? input = Console.ReadLine();
+
+      // TODO: Check the guess and repeat until it is correct
+    isEditable: true
