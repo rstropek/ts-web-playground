@@ -1,0 +1,112 @@
+title: "Setting Dial"
+descriptionMd: |
+  # Setting Dial
+
+  ## Introduction
+
+  Many devices have a setting that you can turn up and down, like the volume of a speaker or the power of a heater. In this exercise, you will build such a control. The user changes the setting with a _-_ and a _+_ button, and a circle shows the current value. The value is also displayed as a number below the circle. You will practice the _if_ statement and the _AND_ operator (`&&`).
+
+  ![Setting Dial](https://github.com/rstropek/ts-web-playground/blob/main/exercises/0030-Conditions/setting-dial.gif?raw=true)
+
+  Draw everything in the _setup_ and _mouseClicked_ methods.
+
+  ## Step 1 - Draw the Initial State
+
+  When the program starts, the setting is 50. Add code to the _setup_ method that draws the following shapes:
+
+  | Shape      | Position and size                                  |
+  | ---------- | -------------------------------------------------- |
+  | _-_ button | Top-left corner at 20/70, 60 pixels wide and high  |
+  | _+_ button | Top-left corner at 320/70, 60 pixels wide and high |
+  | Circle     | Center at 200/100, diameter 160 pixels             |
+  | Number     | Centered below the circle                          |
+
+  The circle has a green outline, and its right half is filled with green. Use the _arc_ function for the filled part.
+
+  **Tip:** The starter code switches to degrees. The angle 0 is on the _right_ side of the circle, -90 is at the _top_, and 90 is at the _bottom_.
+
+  ## Step 2 - React to Clicks
+
+  Add code to the _mouseClicked_ method:
+
+  - A click on the _+_ button increases the setting by 10
+  - A click on the _-_ button decreases the setting by 10
+  - Clicks outside of the buttons do not change the setting
+  - The new setting is displayed below the circle
+
+  **Tips:**
+
+  - Your program must remember the current setting between the clicks. Which kind of variable do you need for that?
+  - Remove the old number before you write the new one. Otherwise, the numbers overlap. You can do that by drawing a white rectangle over it.
+  - A click is on a button if it is right of the left border _AND_ left of the right border _AND_ below the top border _AND_ above the bottom border. Here is an example that checks whether the mouse is between two x coordinates:
+
+  ```ts
+  if (mouseX > 100 && mouseX < 200) {
+      // Mouse is between 100 and 200
+  }
+  ```
+
+  ## Step 3 - Respect the Limits
+
+  What happens if you click on _+_ when the setting is already 100? Make sure that the setting never becomes greater than 100 and never becomes less than 0.
+
+  ## Step 4 - Fill the Circle
+
+  After each click, the filled part of the circle must represent the new setting:
+
+  - 0: The circle is not filled at all
+  - 50: Half of the circle is filled
+  - 100: The circle is completely filled
+
+  **Tips:**
+
+  - The filled part always starts at the top (-90). Only the end angle changes.
+  - A full circle has 360 degrees. How many degrees do you need for a setting of 1? How many for the current setting?
+  - Remember to remove the old circle before you draw the new one.
+
+  ## Step 5 - Warning Color
+
+  Very low and very high settings are dangerous. Change the color of the circle (outline and filled part, the number stays black) depending on the setting:
+
+  | Setting   | Color |
+  | --------- | ----- |
+  | 0 to 20   | Red   |
+  | 30 to 70  | Green |
+  | 80 to 100 | Red   |
+
+  Check the limits carefully: The circle must be red if the setting is exactly 20 or exactly 80.
+
+sampleSolution: "https://raw.githubusercontent.com/rstropek/ts-web-playground/refs/heads/main/exercises/0030-Conditions/setting-dial.ts"
+files:
+  "index.ts":
+    content: |
+      function setup() {
+          createCanvas(400, 240);
+          background("white");
+
+          // We want to use degrees for the angles of the arc
+          angleMode(DEGREES);
+          textAlign(CENTER, CENTER);
+
+          // <<< Add code for drawing the initial state here
+      }
+
+      function mouseClicked() {
+          // <<< Add mouse click handling code here
+      }
+    isEditable: true
+  "index.html":
+    content: |
+      <!DOCTYPE html>
+      <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+          <script src="{{p5Source}}"></script>
+          {{topScripts}}
+          </head>
+        <body>
+          {{bodyScripts}}
+        </body>
+      </html>
+    isEditable: false
