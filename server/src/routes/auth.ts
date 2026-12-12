@@ -2,6 +2,7 @@ import express from "express";
 import * as msal from "@azure/msal-node";
 import { getUserDetails, isUserInGroup } from "../helpers/graphHelper.js";
 import logger from "../helpers/logging.js";
+import { isPlaygroundPath } from "../helpers/authHelper.js";
 import { Database } from "@azure/cosmos";
 import { getUserWithTan, storeLogin } from "../data/users.js";
 import * as kv from "@azure/keyvault-secrets";
@@ -21,6 +22,10 @@ async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Databas
   const tanAttempts = new TanAttemptLimiter(30, 60 * 1000);
 
   router.get("/login", async (req, res) => {
+    if (isPlaygroundPath(req.query.returnTo)) {
+      req.session.returnTo = req.query.returnTo;
+    }
+
     const authCodeUrlParameters = {
       scopes: ["user.read"],
       redirectUri: `${process.env.CALLBACK_HOST ?? "http://localhost:8080"}/auth/callback`,
@@ -43,6 +48,7 @@ async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Databas
 
     const user = await getUserDetails(pca, response.account?.homeAccountId!);
 
+    req.session.loginMethod = "school";
     req.session.userId = response.account?.homeAccountId;
     req.session.accountName = response.account?.username;
     req.session.firstName = user.givenName;
@@ -90,6 +96,7 @@ async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Databas
 
     tanAttempts.release(attempt);
 
+    req.session.loginMethod = "tan";
     req.session.userId = loggedInUser.userId;
     req.session.accountName = loggedInUser.accountName;
     req.session.firstName = loggedInUser.firstName;
@@ -112,6 +119,7 @@ async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Databas
   });
 
   router.post("/workAnonymously", async (req, res) => {
+    req.session.loginMethod = "anonymous";
     req.session.userId = "~~anonymous~~";
     req.session.accountName = "anonymous";
     req.session.firstName = "Anonymous";

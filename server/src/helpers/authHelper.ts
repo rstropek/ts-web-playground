@@ -12,6 +12,8 @@ declare module "express-session" {
     accountName?: string;
     returnTo?: string;
     isAdmin?: boolean;
+    /** A TAN login has the same userId as the school login of that student. */
+    loginMethod?: "school" | "tan" | "anonymous";
   }
 }
 
@@ -81,6 +83,11 @@ export function ensureAdmin(req: express.Request, res: express.Response, next: e
   } else {
     res.status(403).send("Forbidden");
   }
+}
+
+/** Where /login may send the browser afterwards: only back into the playground. */
+export function isPlaygroundPath(path: unknown): path is string {
+  return typeof path === "string" && /^\/playground(?:[/?]|$)/.test(path);
 }
 
 export function isAuthenticated(session: SessionData): boolean {

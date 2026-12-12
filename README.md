@@ -104,6 +104,7 @@ Environment variables (loaded from `server/.env` when not already present in the
 | `CALLBACK_HOST` | Optional, default `http://localhost:8080`; base of the Entra callback URL. |
 | `PROXY_TARGET` | Optional, default `http://localhost:5173`; target hosting the client. |
 | `SECURE_COOKIE` | Optional, default `false`; set `true` behind HTTPS. |
+| `NOVEDU_ORIGIN`, `NOVEDU_CLIENT_ID` | Optional, default Novedu production. To use another Novedu stage, set both: its address and the client ID of its Entra app registration. |
 | `OAUTH_REDIRECT_URI` | Used when silently acquiring Microsoft Graph tokens. |
 
 The Azure identity must be able to read these Key Vault secrets:
@@ -172,6 +173,7 @@ For a quick end-to-end check, run the client and substitute the new raw URL in t
 - The last compilation is cached by a content hash so an unchanged blob URL keeps browser breakpoints valid. The client uses SHA-256 when Web Crypto is available and falls back to FNV-1a on insecure contexts such as plain-HTTP LAN testing.
 - Local Saves stores all editable files in browser `localStorage` and restores them by filename. Older single-file saves still load into the selected editable file. Authenticated users with an assigned repository can also save editable files through the server.
 - Edited files are also kept as a browser draft for each exercise and account. Reopening restores the draft and opens the last autosaved file. Loading a Local Save or a sample solution clears drafts only for the files it replaces. Ctrl+S (Cmd+S on Mac) opens Local Saves when no repository is assigned.
+- In the Agent tab, students who are logged in with the school account pick a Novedu coding activity or enter its code. The server exchanges the school login for an Entra token with Novedu's `coding.access` permission and fetches the student's personal key for that activity; Novedu's app registration must list the playground as an authorized client application. The browser remembers only the key of the chosen activity. Users with a TAN, without a login, or without a Novedu account paste a key instead. The Entra tokens live in memory, so after a server restart students have to log in again to change the activity.
 - Admins manage users, one-time TANs (students log in with the TAN alone, e.g. during exams on school computers; wrong TANs are answered after 3–5 seconds and capped at 30 failed attempts per minute server-wide), GitHub repository assignment/creation, exercises, and exercise visibility windows.
 
 ## Build, deployment, and checks

@@ -21,7 +21,9 @@ import { createUserRoutes, createMeRoute } from "./routes/users.js";
 import { createAdminRoutes } from "./routes/admin.js";
 import exercises from "./routes/exercises.js";
 import github from "./routes/github.js";
+import { createNoveduActivitiesRouter, NOVEDU_ACTIVITIES_PATH } from "./novedu-agent/activities.js";
 import { createNoveduAgentRouter, NOVEDU_AGENT_PATH } from "./novedu-agent/router.js";
+import { createNoveduTokenSource } from "./novedu-agent/token.js";
 
 const isDevelopment = process.env.NODE_ENV === "development";
 logger.info({ configuration: isDevelopment ? "development" : "production" }, "Start configuration");
@@ -93,6 +95,9 @@ if (!sessionMiddleware) {
   process.exit(1);
 }
 app.use(sessionMiddleware);
+
+// Needs the session, and must stay before the global body parsers (see there).
+app.use(NOVEDU_ACTIVITIES_PATH, createNoveduActivitiesRouter({ getToken: createNoveduTokenSource(pca) }));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());

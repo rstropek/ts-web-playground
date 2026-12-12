@@ -104,14 +104,6 @@ specSelector.addEventListener("click", () => {
 agentSelector.addEventListener("click", () => {
   setActiveView("agent");
 });
-
-// The API key form is part of the initial markup, but its real submit handler
-// is only attached once the exercise has been loaded (mountAgentView). Without
-// this guard, submitting earlier would do a native GET and leak the API key
-// into the URL, the browser history, and the server logs.
-document.getElementById("agent-key-form")!.addEventListener("submit", (event) => {
-  event.preventDefault();
-});
 backButton.addEventListener("click", () => {
   window.location.href = `/main`;
 });
@@ -304,7 +296,7 @@ function mountExercise(ex1: Exercise, exerciseUrl: string, user: PlaygroundUser 
     readOnly: !initialFile?.isEditable,
   });
   onEditorFontSizeChange((fontSize) => monacoEditor.updateOptions({ fontSize }));
-  mountAgentView(files, monaco, ex1.descriptionMd);
+  mountAgentView(files, monaco, ex1.descriptionMd, user === null);
 
   fileNames.addEventListener("change", function () {
     const fileName = fileNames.value;

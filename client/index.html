@@ -70,23 +70,53 @@
           <pre id="output-content"></pre>
         </div>
         <section id="agent" aria-label="Coding agent">
-          <form id="agent-key-form" class="agent-key-form">
+          <!-- Must start hidden: submitting the key form before mountAgentView would leak the key into the URL. -->
+          <div id="agent-start" class="agent-start" hidden>
             <h2>Coding Agent</h2>
-            <p>Paste your personal Novedu API key (it starts with <code>nvk-</code>). Open the activity link from your teacher and sign in to get it &mdash; the activity code on its own does not work here. The key is sent only to this playground server, and remembered in this browser so that you do not have to paste it again for the next exercise. On a shared computer, use &ldquo;New key&rdquo; when you are done.</p>
-            <label for="agent-api-key">Novedu API key</label>
-            <input id="agent-api-key" name="apiKey" type="password" autocomplete="off" required>
-            <button id="agent-key-submit" type="submit">Start agent</button>
-            <p id="agent-key-message" class="agent-key-message" hidden></p>
-          </form>
-          <div id="agent-key-checking" class="agent-key-form" hidden>
+            <p id="agent-start-message" class="agent-start-message" role="status" hidden></p>
+
+            <div id="agent-choose" hidden>
+              <div id="agent-activity-list">
+                <h3>Your activities</h3>
+                <div id="agent-activities" class="agent-activities"></div>
+              </div>
+              <form id="agent-code-form">
+                <label for="agent-code">Code from your teacher</label>
+                <input id="agent-code" name="code" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="cs-arrays" aria-describedby="agent-code-note" required>
+                <button type="submit">Start activity</button>
+                <p id="agent-code-note" class="agent-start-note">Your teacher can see your name and when you requested access. Novedu does not store your coding conversation.</p>
+              </form>
+            </div>
+
+            <div id="agent-login" hidden>
+              <p>Log in with your school account to choose a Novedu activity.</p>
+              <p id="agent-login-draft" class="agent-start-note" hidden>Code that you wrote without logging in does not move along. Keep it with &ldquo;Local Saves&rdquo; first, then load it after the login.</p>
+              <a id="agent-login-link" class="agent-start-link" href="/login">Log in with school account</a>
+            </div>
+
+            <div id="agent-no-account" hidden>
+              <p>You have not used Novedu yet. Sign in to <a href="https://app.novedu.at" target="_blank" rel="noopener">Novedu</a> once with your school account, then try again here.</p>
+            </div>
+
+            <button id="agent-retry" type="button" hidden>Try again</button>
+
+            <form id="agent-key-form" hidden>
+              <label for="agent-api-key">Novedu API key</label>
+              <input id="agent-api-key" name="apiKey" type="password" autocomplete="off" aria-describedby="agent-key-note" required>
+              <button id="agent-key-submit" type="submit">Start agent</button>
+              <p id="agent-key-note" class="agent-start-note">Your personal key starts with <code>nvk-</code>. You get it in Novedu when you open the activity link from your teacher. The activity code on its own does not work here. The key is sent only to this playground server.</p>
+            </form>
+            <button id="agent-use-key" class="agent-text-button" type="button" hidden>Use an API key instead</button>
+          </div>
+          <div id="agent-loading" class="agent-start">
             <h2>Coding Agent</h2>
-            <p aria-live="polite">Checking your saved Novedu API key&hellip;</p>
+            <p id="agent-loading-message" aria-live="polite">Loading&hellip;</p>
           </div>
           <div id="agent-conversation" class="agent-conversation" hidden>
             <div class="agent-session-bar">
-              <div class="agent-session-note">Your API key is remembered in this browser.</div>
+              <div class="agent-session-note">This activity is remembered in this browser.</div>
               <div class="agent-session-actions">
-                <button id="agent-new-key" class="agent-session-button" type="button">New key</button>
+                <button id="agent-change-activity" class="agent-session-button" type="button">Change activity</button>
                 <button id="agent-start-over" class="agent-session-button" type="button">Start over</button>
               </div>
             </div>

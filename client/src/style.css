@@ -721,7 +721,7 @@ select {
   }
 }
 
-.agent-key-form {
+.agent-start {
   box-sizing: border-box;
   width: min(460px, calc(100% - 32px));
   margin: auto;
@@ -732,29 +732,29 @@ select {
   box-shadow: 0 8px 30px color-mix(in srgb, var(--editor-fg-color) 12%, transparent);
 }
 
-.agent-key-form h2 {
+.agent-start h2 {
   margin-top: 0;
 }
 
-.agent-key-form label,
-.agent-key-form input,
-.agent-key-form button {
+.agent-start label,
+.agent-start input,
+.agent-start button {
   display: block;
   box-sizing: border-box;
   width: 100%;
 }
 
-.agent-key-message {
+.agent-start-message {
   margin: 12px 0 0;
   color: var(--editor-muted-color);
   font-size: 13px;
 }
 
-.agent-key-message.agent-key-message-error {
+.agent-start-message.agent-start-message-error {
   color: color-mix(in srgb, #c94747 65%, var(--editor-fg-color));
 }
 
-.agent-key-form input {
+.agent-start input {
   margin: 6px 0 14px;
   padding: 10px;
   border: 1px solid var(--editor-border-color);
@@ -770,6 +770,62 @@ select {
   background: var(--top-bar-bg-color);
   color: white;
   cursor: pointer;
+}
+
+#agent .agent-start-link {
+  display: block;
+  padding: 7px 12px;
+  border: 1px solid var(--top-bar-border-color);
+  border-radius: var(--border-radius);
+  background: var(--top-bar-bg-color);
+  color: white;
+  font-size: 13.333px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.agent-start-note {
+  color: var(--editor-muted-color);
+  font-size: 13px;
+}
+
+.agent-activities {
+  display: grid;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+#agent .agent-activities button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-color: var(--editor-border-color);
+  background: var(--editor-raised-color);
+  color: var(--editor-fg-color);
+  text-align: left;
+
+  & small {
+    flex: 0 0 auto;
+    color: var(--editor-muted-color);
+  }
+}
+
+#agent .agent-text-button {
+  margin-top: 14px;
+  border: none;
+  background: transparent;
+  color: var(--editor-muted-color);
+  text-decoration: underline;
+}
+
+/* Sets the second way in apart from the one above it. */
+#agent-login:not([hidden]) ~ #agent-key-form,
+#agent-activity-list:not([hidden]) + #agent-code-form {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--editor-border-color);
 }
 
 #agent button:disabled {
@@ -1009,7 +1065,7 @@ select {
 }
 
 @media (max-width: 767px) {
-  .agent-key-form {
+  .agent-start {
     padding: 18px;
   }
 
