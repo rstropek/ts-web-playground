@@ -16,6 +16,7 @@ export function mountAgentView(files: Files, monacoApi: typeof monaco, exerciseS
   const chat = document.getElementById("agent-chat")! as HTMLDivElement;
   const messageForm = document.getElementById("agent-message-form")! as HTMLFormElement;
   const messageInput = document.getElementById("agent-message")! as HTMLTextAreaElement;
+  const expandButton = document.getElementById("agent-expand")! as HTMLButtonElement;
   const sendButton = document.getElementById("agent-send")! as HTMLButtonElement;
   const stopButton = document.getElementById("agent-stop")! as HTMLButtonElement;
   const startOverButton = document.getElementById("agent-start-over")! as HTMLButtonElement;
@@ -28,6 +29,33 @@ export function mountAgentView(files: Files, monacoApi: typeof monaco, exerciseS
   const scrollToBottom = () => {
     conversation.scrollTop = conversation.scrollHeight;
   };
+
+  // Growing the input should keep the last reply in view unless the reader
+  // has scrolled up to an earlier message.
+  let previousHeight = 0;
+  new ResizeObserver(() => {
+    const height = conversation.clientHeight;
+    if (!height) return;
+    if (height < previousHeight && conversation.scrollHeight - conversation.scrollTop <= previousHeight + 1) {
+      scrollToBottom();
+    }
+    previousHeight = height;
+  }).observe(conversation);
+
+  const setExpanded = (expanded: boolean) => {
+    expandButton.ariaExpanded = String(expanded);
+    expandButton.querySelector("span")!.textContent = expanded ? "Collapse" : "Expand";
+  };
+
+  const clearMessage = () => {
+    messageInput.value = "";
+    setExpanded(false);
+  };
+
+  expandButton.addEventListener("click", () => {
+    setExpanded(expandButton.ariaExpanded !== "true");
+    messageInput.focus();
+  });
 
   // Only pull focus back into the chat if the student is still working there.
   // Otherwise a finished run would steal focus from the code editor.
@@ -88,6 +116,7 @@ export function mountAgentView(files: Files, monacoApi: typeof monaco, exerciseS
           if (running) showWaiting();
           else hideWaiting();
           messageInput.disabled = running;
+          expandButton.disabled = running;
           sendButton.disabled = running;
           startOverButton.disabled = running;
           newKeyButton.disabled = running;
@@ -182,7 +211,7 @@ export function mountAgentView(files: Files, monacoApi: typeof monaco, exerciseS
     chat.replaceChildren();
     textMessages.clear();
     toolEntries.clear();
-    messageInput.value = "";
+    clearMessage();
     conversation.hidden = true;
     messageForm.hidden = true;
     keyChecking.hidden = true;
@@ -224,7 +253,7 @@ export function mountAgentView(files: Files, monacoApi: typeof monaco, exerciseS
     event.preventDefault();
     const content = messageInput.value;
     if (!controller || !content.trim()) return;
-    messageInput.value = "";
+    clearMessage();
     void controller.send(content);
   });
 
@@ -232,6 +261,10 @@ export function mountAgentView(files: Files, monacoApi: typeof monaco, exerciseS
     // Enter also commits an IME composition (e.g. Japanese input). Sending
     // there would submit a half-composed message.
     if (event.isComposing) return;
+    if (event.key === "Escape" && expandButton.ariaExpanded === "true") {
+      event.preventDefault();
+      setExpanded(false);
+    }
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       messageForm.requestSubmit();
@@ -249,7 +282,7 @@ export function mountAgentView(files: Files, monacoApi: typeof monaco, exerciseS
     chat.replaceChildren();
     textMessages.clear();
     toolEntries.clear();
-    messageInput.value = "";
+    clearMessage();
     messageInput.focus();
   });
 

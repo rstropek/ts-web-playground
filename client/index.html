@@ -94,8 +94,15 @@
           </div>
           <form id="agent-message-form" class="agent-message-form" hidden>
             <label class="visually-hidden" for="agent-message">Message the coding agent</label>
-            <textarea id="agent-message" rows="2" placeholder="Ask about your code…"></textarea>
+            <textarea id="agent-message" rows="2" placeholder="Ask about your code…" aria-describedby="agent-message-hint"></textarea>
             <div class="agent-message-actions">
+              <button id="agent-expand" type="button" aria-controls="agent-message" aria-expanded="false">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M3 10.5 8 5.5 13 10.5" />
+                </svg>
+                <span>Expand</span>
+              </button>
+              <span id="agent-message-hint">Enter to send · Shift+Enter for a new line</span>
               <button id="agent-stop" type="button" hidden>Stop</button>
               <button id="agent-send" type="submit">Send</button>
             </div>
