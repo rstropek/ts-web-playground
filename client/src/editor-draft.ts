@@ -27,7 +27,7 @@ export function mountEditorDraft(files: Files, exerciseUrl: string, owner: strin
 
   if (owner === undefined) {
     show("Draft unavailable", true);
-    return { restoredFile: undefined, clear(_fileNames?: string[]) {} };
+    return { restoredFile: undefined, clear(_fileNames: string[]) {} };
   }
 
   // Never recover older keys that were shared between signed-in accounts.
@@ -121,16 +121,16 @@ export function mountEditorDraft(files: Files, exerciseUrl: string, owner: strin
 
   return {
     restoredFile,
-    clear(fileNames?: string[]) {
-      const replacedFiles = fileNames && new Set(fileNames);
+    clear(fileNames: string[]) {
+      const replacedFiles = new Set(fileNames);
       for (const file of editableFiles) {
-        if (replacedFiles && !replacedFiles.has(file.fileName)) continue;
+        if (!replacedFiles.has(file.fileName)) continue;
         baseline.set(file.fileName, file.model.getValue());
         pending.delete(file.fileName);
-        if (replacedFiles) pendingRemovals.add(file.fileName);
+        pendingRemovals.add(file.fileName);
       }
       if (!pending.size) lastEdit = -Infinity;
-      if (!replacedFiles) clearPending = true;
+      if (editableFiles.every(file => replacedFiles.has(file.fileName))) clearPending = true;
       flush();
     },
   };

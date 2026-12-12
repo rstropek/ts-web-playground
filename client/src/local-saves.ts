@@ -20,7 +20,7 @@ export function mountLocalSaves(
   openButton: HTMLButtonElement,
   files: Files,
   activeFile: HTMLSelectElement,
-  onLoad: () => void
+  onLoad: (restoredFiles: string[]) => void
 ) {
   const dialog = document.getElementById("saveDialog") as HTMLDialogElement;
   const saves = document.getElementById("localSaveSelect") as HTMLSelectElement;
@@ -91,22 +91,23 @@ export function mountLocalSaves(
           status.textContent = "Select an editable file to load this single-file save.";
         } else {
           file.replaceContent(content);
-          onLoad();
+          onLoad([file.fileName]);
           status.textContent = "Single-file save loaded into the selected file.";
         }
         return;
       }
 
       const entries = readSnapshot(snapshot);
-      let restored = 0;
+      const restoredFiles: string[] = [];
       for (const [fileName, content] of entries) {
         const file = files.getFile(fileName);
         if (file?.isEditable) {
           file.replaceContent(content);
-          restored++;
+          restoredFiles.push(fileName);
         }
       }
-      if (restored > 0) onLoad();
+      const restored = restoredFiles.length;
+      if (restored > 0) onLoad(restoredFiles);
       if (restored === 0) {
         status.textContent = "This save has no matching editable files.";
       } else if (restored < entries.length) {

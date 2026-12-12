@@ -186,7 +186,12 @@ async function loadPlaygroundUser(): Promise<PlaygroundUser | null | undefined> 
 
     const data: Partial<PlaygroundUser> = await response.json();
     if (typeof data?.userId === "string" && data.userId) {
-      return { userId: data.userId, firstName: data.firstName, repository: data.repository, canSaveToCloud: response.ok };
+      return {
+        userId: data.userId,
+        firstName: data.firstName,
+        repository: data.repository,
+        canSaveToCloud: response.ok && !!data.repository?.trim(),
+      };
     }
   } catch {
     // Keep the editor usable without recovering or sharing a draft under an unknown identity.

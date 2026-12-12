@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { mountEditorDraft } from "./editor-draft";
 import { Files } from "./files";
+import { mountLocalSaves } from "./local-saves";
 
 vi.mock("monaco-editor", () => ({
   Uri: { parse: (uri: string) => uri },
@@ -131,7 +132,7 @@ it("isolates drafts by account and skips unscoped drafts", () => {
   expect(reopened.getFile("index.ts")?.model.getValue()).toBe("first student's draft");
 });
 
-it("removes both the stored draft and pending edits when a named save is loaded", () => {
+it("removes both the stored draft and pending edits when a full save is loaded", () => {
   const { browserWindow } = setupBrowser();
   const files = createFiles();
   const indicator = draftIndicator();
@@ -140,16 +141,40 @@ it("removes both the stored draft and pending edits when a named save is loaded"
   vi.advanceTimersByTime(1000);
   edit(files, "helper.ts", "pending");
 
-  files.getFile("index.ts")?.replaceContent("named save");
-  draft.clear();
+  localStorage.setItem("playground_save_full", JSON.stringify({ "index.ts": "named save", "helper.ts": "saved helper" }));
+  loadSave(files, draft.clear, "full");
   browserWindow.dispatchEvent(new Event("pagehide"));
 
   expect(indicator.element.textContent).toBe("");
   expect(files.getFile("index.ts")?.model.getValue()).toBe("named save");
+  expect(files.getFile("helper.ts")?.model.getValue()).toBe("saved helper");
   const reopened = createFiles();
   expect(mountDraft(reopened).restoredFile).toBeUndefined();
   expect(reopened.getFile("index.ts")?.model.getValue()).toBe("starter");
   expect(reopened.getFile("helper.ts")?.model.getValue()).toBe("helper");
+});
+
+it.each([
+  ["code_", "named save"],
+  ["playground_save_", JSON.stringify({ "index.ts": "named save", "missing.ts": "ignored" })],
+])("preserves unrelated edits when loading a partial %s save", (prefix, value) => {
+  const { browserWindow } = setupBrowser();
+  const files = createFiles();
+  const draft = mountDraft(files);
+  edit(files, "index.ts", "old draft");
+  edit(files, "helper.ts", "stored edit");
+  vi.advanceTimersByTime(1000);
+  edit(files, "helper.ts", "latest edit");
+
+  localStorage.setItem(prefix + "partial", value);
+  loadSave(files, draft.clear, "partial");
+  expect(files.getFile("index.ts")?.model.getValue()).toBe("named save");
+  browserWindow.dispatchEvent(new Event("pagehide"));
+
+  const reopened = createFiles();
+  expect(mountDraft(reopened).restoredFile).toBe("helper.ts");
+  expect(reopened.getFile("index.ts")?.model.getValue()).toBe("starter");
+  expect(reopened.getFile("helper.ts")?.model.getValue()).toBe("latest edit");
 });
 
 it("discards only the files replaced by a sample solution", () => {
@@ -190,6 +215,19 @@ it("retries removing a draft for a file replaced by a sample solution", () => {
   expect(indicator.element.textContent).toBe("");
   expect(mountDraft(createFiles()).restoredFile).toBeUndefined();
 });
+
+function loadSave(files: Files, onLoad: (names: string[]) => void, name: string) {
+  const loadButton = new EventTarget();
+  Object.assign(document, {
+    getElementById(id: string) {
+      if (id === "loadLocalSave") return loadButton;
+      if (id === "localSaveSelect") return { value: name };
+      return new EventTarget();
+    },
+  });
+  mountLocalSaves(new EventTarget() as HTMLButtonElement, files, { value: "index.ts" } as HTMLSelectElement, onLoad);
+  loadButton.dispatchEvent(new Event("click"));
+}
 
 function mountDraft(files: Files, exercise = "exercise-a", owner: string | null | undefined = "student-a", indicator = draftIndicator()) {
   return mountEditorDraft(files, exercise, owner, indicator.element);
