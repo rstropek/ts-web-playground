@@ -850,25 +850,11 @@ select {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 12px;
+  justify-content: flex-end;
+  gap: 6px 8px;
   margin-bottom: 12px;
   padding: 14px 0 8px;
   background: var(--editor-bg-color);
-}
-
-.agent-session-note {
-  color: var(--editor-muted-color);
-  font-size: 12px;
-}
-
-.agent-session-actions {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  max-width: 100%;
-  margin-left: auto;
-  gap: 8px;
 }
 
 .agent-activity-title {

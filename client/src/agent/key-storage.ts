@@ -5,6 +5,9 @@
 // Every access is guarded: private-browsing modes and locked-down school
 // profiles make localStorage throw rather than simply return nothing, and a
 // missing key only costs a re-paste, so failing quietly is the right call.
+//
+// The server's start page (home.hbs) removes both entries, so that logging out of
+// the playground also logs out of the agent. Keep the names in sync.
 
 const KEY_API_KEY = "noveduApiKey";
 const KEY_ACTIVITY_TITLE = "noveduActivityTitle";
@@ -60,4 +63,14 @@ export function clearStoredApiKey() {
   } catch {
     // Nothing to do - there is no way to forget what we cannot reach.
   }
+}
+
+/** Calls back when the key was removed while this page was open or kept for "Back". */
+export function onStoredApiKeyRemoved(callback: () => void) {
+  window.addEventListener("storage", (event) => {
+    if (event.key === KEY_API_KEY && event.newValue === null) callback();
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && !getStoredApiKey()) callback();
+  });
 }

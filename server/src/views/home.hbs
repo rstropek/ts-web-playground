@@ -1,3 +1,14 @@
+{{!-- Every logout ends here, and nobody is logged in here: log out the coding agent, too.
+      The names come from client/src/agent/key-storage.ts. --}}
+<script>
+  try {
+    localStorage.removeItem("noveduApiKey");
+    localStorage.removeItem("noveduActivityTitle");
+  } catch {
+    // Without storage, the agent could not remember anything either.
+  }
+</script>
+
 <div>
   <h1 class="hero">Welcome to TypeScript Playground</h1>
 

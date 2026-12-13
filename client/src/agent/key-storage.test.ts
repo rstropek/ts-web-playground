@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { adoptApiKeyFromUrl, clearStoredApiKey, getStoredActivityTitle, getStoredApiKey, setStoredApiKey } from "./key-storage";
+import { adoptApiKeyFromUrl, clearStoredApiKey, getStoredActivityTitle, getStoredApiKey, onStoredApiKeyRemoved, setStoredApiKey } from "./key-storage";
 
 describe("key storage", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -48,6 +48,38 @@ describe("key storage", () => {
   });
 });
 
+describe("logout while the page is open", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("notices when another tab removes the key, but not when it changes", () => {
+    stubStorage();
+    const target = stubWindowEvents();
+    const removed = vi.fn();
+    onStoredApiKeyRemoved(removed);
+
+    target.dispatchEvent(Object.assign(new Event("storage"), { key: "noveduApiKey", newValue: "nvk-other" }));
+    target.dispatchEvent(Object.assign(new Event("storage"), { key: "playground_draft", newValue: null }));
+    expect(removed).not.toHaveBeenCalled();
+
+    target.dispatchEvent(Object.assign(new Event("storage"), { key: "noveduApiKey", newValue: null }));
+    expect(removed).toHaveBeenCalledOnce();
+  });
+
+  it("notices after going back to the page that the key is gone", () => {
+    stubStorage({ noveduApiKey: "nvk-key" });
+    const target = stubWindowEvents();
+    const removed = vi.fn();
+    onStoredApiKeyRemoved(removed);
+
+    target.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+    expect(removed).not.toHaveBeenCalled();
+
+    clearStoredApiKey();
+    target.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+    expect(removed).toHaveBeenCalledOnce();
+  });
+});
+
 describe("key from the URL", () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -89,6 +121,12 @@ describe("key from the URL", () => {
     expect(getStoredApiKey()).toBe("nvk-old");
   });
 });
+
+function stubWindowEvents() {
+  const target = new EventTarget();
+  vi.stubGlobal("window", target);
+  return target;
+}
 
 function stubLocation(search: string, hash: string) {
   const replaceState = vi.fn();

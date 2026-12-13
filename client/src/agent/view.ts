@@ -2,7 +2,7 @@ import type * as monaco from "monaco-editor";
 import type { Files } from "../files";
 import { renderMarkdown } from "../markdown";
 import { summarizeToolCall } from "./rendering";
-import { clearStoredApiKey, getStoredActivityTitle, getStoredApiKey, setStoredApiKey } from "./key-storage";
+import { clearStoredApiKey, getStoredActivityTitle, getStoredApiKey, onStoredApiKeyRemoved, setStoredApiKey } from "./key-storage";
 import { loadActivities, parseActivityCode, requestActivityKey, type ActivitiesResult } from "./activities";
 import { createAgentTools } from "./tools";
 import { AgentController, verifyApiKey } from "./transport";
@@ -45,6 +45,7 @@ export function mountAgentView(
   const stopButton = document.getElementById("agent-stop")! as HTMLButtonElement;
   const startOverButton = document.getElementById("agent-start-over")! as HTMLButtonElement;
   const changeActivityButton = document.getElementById("agent-change-activity")! as HTMLButtonElement;
+  const logoutButton = document.getElementById("agent-logout")! as HTMLButtonElement;
   const textMessages = new Map<string, HTMLDivElement>();
   const toolEntries = new Map<string, HTMLDetailsElement>();
   let controller: AgentController | undefined;
@@ -202,6 +203,7 @@ export function mountAgentView(
         },
         onStopped(partialMessageIds) {
           hideWaiting();
+          if (!controller) return; // Logged out while the agent was answering.
           for (const id of partialMessageIds) {
             const message = textMessages.get(id);
             if (!message) continue;
@@ -289,7 +291,9 @@ export function mountAgentView(
   };
 
   const leaveChat = () => {
+    const leaving = controller;
     controller = undefined;
+    leaving?.stop();
     chat.replaceChildren();
     textMessages.clear();
     toolEntries.clear();
@@ -298,7 +302,16 @@ export function mountAgentView(
     messageForm.hidden = true;
   };
 
+  const logout = () => {
+    if (!controller) return;
+    clearStoredApiKey();
+    leaveChat();
+    void openStart("You are logged out of the agent.");
+  };
+
   loginLink.href = `/login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+  // Whoever logs in starts fresh instead of getting the activity from before.
+  loginLink.addEventListener("click", clearStoredApiKey);
   document.getElementById("agent-login-draft")!.hidden = !isAnonymous;
   retryButton.addEventListener("click", () => void openStart());
   useKeyButton.addEventListener("click", () => {
@@ -356,10 +369,13 @@ export function mountAgentView(
   });
   changeActivityButton.addEventListener("click", () => {
     if (controller?.isRunning) return;
-    clearStoredApiKey();
+    // The key stays until another one replaces it. Removing it here would log out
+    // the agent in other tabs.
     leaveChat();
     void openStart();
   });
+  logoutButton.addEventListener("click", logout);
+  onStoredApiKeyRemoved(logout);
 
   stopButton.addEventListener("click", () => controller?.stop());
   startOverButton.addEventListener("click", () => {
@@ -384,6 +400,10 @@ export function mountAgentView(
   // would choose the activity over and over. A remembered key is only trusted as far
   // as the check confirms it.
   async function restoreStoredKey() {
+    // Only a school login gives a key with a title. If that login is over, for example
+    // because the session expired, the agent must not stay logged in.
+    if (isAnonymous && getStoredActivityTitle()) clearStoredApiKey();
+
     const apiKey = getStoredApiKey();
     if (!apiKey) return openStart();
 
