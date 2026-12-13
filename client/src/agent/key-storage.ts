@@ -7,6 +7,7 @@
 // missing key only costs a re-paste, so failing quietly is the right call.
 
 const KEY_API_KEY = "noveduApiKey";
+const KEY_ACTIVITY_TITLE = "noveduActivityTitle";
 
 export function getStoredApiKey(): string | undefined {
   try {
@@ -16,9 +17,21 @@ export function getStoredApiKey(): string | undefined {
   }
 }
 
-export function setStoredApiKey(apiKey: string) {
+/** The title of the activity the stored key belongs to. Unknown for a pasted key. */
+export function getStoredActivityTitle(): string | undefined {
   try {
+    return localStorage.getItem(KEY_ACTIVITY_TITLE) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function setStoredApiKey(apiKey: string, activityTitle?: string) {
+  try {
+    // First, so that the title of another activity never stays next to this key.
+    localStorage.removeItem(KEY_ACTIVITY_TITLE);
     localStorage.setItem(KEY_API_KEY, apiKey);
+    if (activityTitle) localStorage.setItem(KEY_ACTIVITY_TITLE, activityTitle);
   } catch {
     // The agent still works for this page load, it just will not be remembered.
   }
@@ -43,6 +56,7 @@ export function adoptApiKeyFromUrl() {
 export function clearStoredApiKey() {
   try {
     localStorage.removeItem(KEY_API_KEY);
+    localStorage.removeItem(KEY_ACTIVITY_TITLE);
   } catch {
     // Nothing to do - there is no way to forget what we cannot reach.
   }

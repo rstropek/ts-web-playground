@@ -19,7 +19,7 @@ export type ActivitiesResult =
   | { status: "unavailable" };
 
 export type ActivityKeyResult =
-  | { status: "ready"; apiKey: string }
+  | { status: "ready"; apiKey: string; title: string }
   | { status: "not-found" }
   | Exclude<ActivitiesResult, { status: "ready" }>;
 

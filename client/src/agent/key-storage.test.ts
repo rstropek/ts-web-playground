@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { adoptApiKeyFromUrl, clearStoredApiKey, getStoredApiKey, setStoredApiKey } from "./key-storage";
+import { adoptApiKeyFromUrl, clearStoredApiKey, getStoredActivityTitle, getStoredApiKey, setStoredApiKey } from "./key-storage";
 
 describe("key storage", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -13,6 +13,19 @@ describe("key storage", () => {
 
     clearStoredApiKey();
     expect(getStoredApiKey()).toBeUndefined();
+  });
+
+  it("keeps the activity title only as long as its key", () => {
+    stubStorage();
+
+    setStoredApiKey("nvk-arrays", "Arrays");
+    expect(getStoredActivityTitle()).toBe("Arrays");
+    setStoredApiKey("nvk-pasted");
+    expect(getStoredActivityTitle()).toBeUndefined();
+
+    setStoredApiKey("nvk-arrays", "Arrays");
+    clearStoredApiKey();
+    expect(getStoredActivityTitle()).toBeUndefined();
   });
 
   it("treats a blank stored value as no key", () => {

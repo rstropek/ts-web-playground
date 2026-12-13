@@ -848,9 +848,10 @@ select {
   top: 0;
   z-index: 2;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
   margin-bottom: 12px;
   padding: 14px 0 8px;
   background: var(--editor-bg-color);
@@ -863,11 +864,24 @@ select {
 
 .agent-session-actions {
   display: flex;
-  flex: 0 0 auto;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
   gap: 8px;
 }
 
+.agent-activity-title {
+  overflow: hidden;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 #agent .agent-session-button {
+  flex: none;
   padding: 4px 9px;
   border-color: var(--editor-border-color);
   background: transparent;

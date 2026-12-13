@@ -2,7 +2,7 @@ import type * as monaco from "monaco-editor";
 import type { Files } from "../files";
 import { renderMarkdown } from "../markdown";
 import { summarizeToolCall } from "./rendering";
-import { clearStoredApiKey, getStoredApiKey, setStoredApiKey } from "./key-storage";
+import { clearStoredApiKey, getStoredActivityTitle, getStoredApiKey, setStoredApiKey } from "./key-storage";
 import { loadActivities, parseActivityCode, requestActivityKey, type ActivitiesResult } from "./activities";
 import { createAgentTools } from "./tools";
 import { AgentController, verifyApiKey } from "./transport";
@@ -36,6 +36,7 @@ export function mountAgentView(
   const loading = document.getElementById("agent-loading")! as HTMLDivElement;
   const loadingMessage = document.getElementById("agent-loading-message")! as HTMLParagraphElement;
   const conversation = document.getElementById("agent-conversation")! as HTMLDivElement;
+  const activityTitleLabel = document.getElementById("agent-activity-title")! as HTMLDivElement;
   const chat = document.getElementById("agent-chat")! as HTMLDivElement;
   const messageForm = document.getElementById("agent-message-form")! as HTMLFormElement;
   const messageInput = document.getElementById("agent-message")! as HTMLTextAreaElement;
@@ -128,7 +129,7 @@ export function mountAgentView(
     scrollToBottom();
   };
 
-  const startSession = (apiKey: string) => {
+  const startSession = (apiKey: string, activityTitle = "") => {
     controller = new AgentController({
       apiKey,
       tools: createAgentTools(files, monacoApi, exerciseSpecMarkdown),
@@ -224,6 +225,8 @@ export function mountAgentView(
       },
     });
 
+    activityTitleLabel.textContent = activityTitle;
+    activityTitleLabel.title = activityTitle;
     keyInput.value = "";
     codeInput.value = "";
     start.hidden = true;
@@ -273,8 +276,8 @@ export function mountAgentView(
     showLoading("Starting the activity…");
     const result = await requestActivityKey(code);
     if (result.status === "ready") {
-      setStoredApiKey(result.apiKey);
-      startSession(result.apiKey);
+      setStoredApiKey(result.apiKey, result.title);
+      startSession(result.apiKey, result.title);
     } else if (result.status === "not-found" || result.status === "unavailable") {
       // Neither says anything about the list, so the student can simply try again.
       setStartMessage(ACTIVITY_MESSAGES[result.status], true);
@@ -386,7 +389,7 @@ export function mountAgentView(
 
     showLoading("Opening your activity…");
     const result = await verifyApiKey(apiKey);
-    if (result.status === "valid") return startSession(apiKey);
+    if (result.status === "valid") return startSession(apiKey, getStoredActivityTitle());
     // "closed" and "unknown" say nothing bad about the key itself, so it stays put
     // and will be picked up again on the next load.
     if (result.status === "invalid") clearStoredApiKey();

@@ -63,8 +63,8 @@ export function createNoveduActivitiesRouter(options: NoveduActivitiesRouterOpti
       res.json(answer);
       return;
     }
-    const apiKey = (answer.body as { apiKey?: unknown } | null)?.apiKey;
-    res.json(typeof apiKey === "string" ? { status: "ready", apiKey } : { status: "unavailable" });
+    const { apiKey, title } = (answer.body ?? {}) as { apiKey?: unknown; title?: unknown };
+    res.json(typeof apiKey === "string" ? { status: "ready", apiKey, title } : { status: "unavailable" });
   });
 
   async function askNovedu(req: express.Request, code?: string): Promise<NoveduAnswer> {

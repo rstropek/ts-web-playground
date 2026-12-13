@@ -31,10 +31,10 @@ describe("Novedu activities route", () => {
     }));
   });
 
-  it("returns the key of the chosen activity", async () => {
+  it("returns the key and title of the chosen activity", async () => {
     const { url, novedu } = await startApp(school, Response.json(arrays));
 
-    expect(await choose(url)).toEqual({ status: "ready", apiKey: "nvk-secret" });
+    expect(await choose(url)).toEqual({ status: "ready", apiKey: "nvk-secret", title: "Arrays" });
     expect(novedu).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
       method: "POST",
       body: JSON.stringify({ code: "cs-arrays" }),
