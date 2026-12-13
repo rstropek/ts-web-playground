@@ -1,5 +1,3 @@
-const STORAGE_KEY = "ts-web-playground.exercise-progress.v1";
-
 const STATUS_LABELS = Object.freeze({
   unmarked: "Not marked",
   working: "Working on it",
@@ -9,6 +7,8 @@ const STATUS_LABELS = Object.freeze({
 });
 
 const board = document.querySelector("[data-exercise-board]");
+// Another exercise page can keep its own progress.
+const STORAGE_KEY = board?.dataset.progressKey ?? "ts-web-playground.exercise-progress.v1";
 
 if (board) {
   const cards = Array.from(board.querySelectorAll("[data-exercise-card]"));

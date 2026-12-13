@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
@@ -25,6 +26,19 @@ export default defineConfig({
   },
   preview: { port: 5174, headers },
   plugins: [
+    {
+      // Both playgrounds have the same Agent tab, so the markup exists only once.
+      name: "agent-tab",
+      transformIndexHtml: {
+        order: "pre",
+        handler(html) {
+          const page = readFileSync(new URL("../index.html", import.meta.url), "utf-8");
+          const agent = page.match(/<section id="agent"[^]*?<\/section>/)?.[0];
+          if (!agent) throw new Error("The Agent tab was not found in index.html.");
+          return html.replace(/<!-- The Agent tab [^]*?-->/, () => agent);
+        },
+      },
+    },
     {
       // The themes belong to the TypeScript client, which is not running here.
       // The exercises come from GitHub in production.

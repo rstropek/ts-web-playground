@@ -18,7 +18,8 @@
   background-color: var(--editor-bg-color);
 }
 
-#app-container[data-active-view="spec"] #terminal {
+#app-container[data-active-view="spec"] #terminal,
+#app-container[data-active-view="agent"] #terminal {
   display: none;
 }
 

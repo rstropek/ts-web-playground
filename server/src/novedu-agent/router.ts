@@ -11,6 +11,7 @@ import {
   type NoveduChatClient,
 } from "./bridge.js";
 import { getNoveduOrigin } from "./config.js";
+import { CSHARP_SYSTEM_MESSAGE } from "../csharp/agent-prompt.js";
 
 export const NOVEDU_AGENT_PATH = "/api/novedu-agent";
 
@@ -113,7 +114,7 @@ export function createNoveduAgentRouter(
     try {
       const client = createClient(apiKey);
       const stream = await client.chat.completions.create(
-        createChatCompletionRequest(parsed.data),
+        createChatCompletionRequest(parsed.data, req.query.playground === "csharp" ? CSHARP_SYSTEM_MESSAGE : undefined),
         { signal: abortController.signal },
       );
       await bridgeChatCompletionStream({ input: parsed.data, stream, emit });

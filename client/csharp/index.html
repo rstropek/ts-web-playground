@@ -25,6 +25,8 @@
         <select id="fileNames" aria-label="File"></select>
         <button id="run" disabled>Loading…</button>
         <div id="burger-menu">
+          <button id="back">Back</button>
+          <button id="save" hidden>Save to Cloud</button>
           <button id="localSaves">Local saves</button>
           <button id="download">Download</button>
           <button id="loadSolution" hidden>Load Solution</button>
@@ -35,7 +37,8 @@
         <div id="draft-status" role="status"></div>
       </div>
       <div class="right">
-        <div id="result-selector" class="select-left selected">Console</div><div id="spec-selector" class="select-right">Spec</div>
+        <div id="result-selector" class="select-left selected">Console</div><div id="spec-selector" class="select-middle">Spec</div><div id="agent-selector" class="select-right">Agent</div>
+        <div id="userName"></div>
       </div>
       <!-- Outside .right on purpose: .right is hidden below 767px, the gear must stay reachable. -->
       <button id="settings" type="button" aria-label="Settings" aria-haspopup="dialog">⚙</button>
@@ -44,12 +47,14 @@
       <button id="code-view-button" type="button" aria-pressed="true" aria-controls="editor">Code</button>
       <button id="result-view-button" type="button" aria-pressed="false" aria-controls="terminal">Console</button>
       <button id="spec-view-button" type="button" aria-pressed="false" aria-controls="spec">Spec</button>
+      <button id="agent-view-button" type="button" aria-pressed="false" aria-controls="agent">Agent</button>
     </nav>
     <div id="content">
       <div id="editor"></div>
       <div id="result-area">
         <div id="terminal"></div>
         <div id="spec"></div>
+        <!-- The Agent tab of ../index.html, see vite.config.ts -->
       </div>
     </div>
   </div>

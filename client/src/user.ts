@@ -28,3 +28,16 @@ export async function loadPlaygroundUser(): Promise<PlaygroundUser | null | unde
     // Keep the editor usable without recovering or sharing a draft under an unknown identity.
   }
 }
+
+/** Shows the first name, linked to the student's repository if there is one. */
+export function showUserName(element: HTMLElement, user: PlaygroundUser | null | undefined) {
+  if (user?.firstName && user.repository) {
+    const repositoryLink = document.createElement("a");
+    repositoryLink.target = "_blank";
+    repositoryLink.href = `https://github.com/Teaching-HTL-Leonding/${encodeURIComponent(user.repository)}`;
+    repositoryLink.textContent = user.firstName;
+    element.replaceChildren(repositoryLink);
+  } else {
+    element.textContent = user?.firstName ?? "Anonymous";
+  }
+}

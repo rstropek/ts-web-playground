@@ -40,6 +40,7 @@ export interface AgentControllerOptions {
   /** The student's personal Novedu API key (`nvk-…`), not the activity code. */
   apiKey: string;
   tools: AgentToolSet;
+  url?: string;
   callbacks?: AgentViewCallbacks;
   createAgent?: (apiKey: string) => AgentTransport;
   idFactory?: () => string;
@@ -64,7 +65,7 @@ export class AgentController {
     this.tools = options.tools;
     this.callbacks = options.callbacks ?? {};
     this.idFactory = options.idFactory ?? createId;
-    this.agent = (options.createAgent ?? createHttpAgent)(options.apiKey);
+    this.agent = options.createAgent?.(options.apiKey) ?? createHttpAgent(options.apiKey, options.url);
   }
 
   get isRunning() {
@@ -242,9 +243,9 @@ export async function verifyApiKey(apiKey: string): Promise<KeyCheckResult> {
   }
 }
 
-function createHttpAgent(apiKey: string): AgentTransport {
+function createHttpAgent(apiKey: string, url = "/api/novedu-agent"): AgentTransport {
   return new HttpAgent({
-    url: "/api/novedu-agent",
+    url,
     headers: { "X-Novedu-Api-Key": apiKey },
   });
 }

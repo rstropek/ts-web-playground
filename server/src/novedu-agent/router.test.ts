@@ -34,6 +34,16 @@ describe("Novedu AG-UI route", () => {
     expect(invalid.headers.get("content-type")).toContain("application/json");
   });
 
+  it.each([["", "TypeScript playground"], ["?playground=csharp", "C# playground"]])(
+    "tells the model which playground it is in %#",
+    async (query, expected) => {
+      const create = vi.fn(clientReturning([]).chat.completions.create);
+      const { url } = await startApp({ chat: { completions: { create } } });
+      await (await post(url + query, validInput, "nvk-key")).text();
+      expect(create.mock.calls[0]![0].messages[0]).toMatchObject({ role: "system", content: expect.stringContaining(expected) });
+    },
+  );
+
   it("passes only the trimmed header API key to the request-scoped client", async () => {
     const createClient = vi.fn(() => clientReturning([chunk({ content: "Safe response" })]));
     const { url } = await startApp(createClient);

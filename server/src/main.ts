@@ -21,6 +21,7 @@ import { createUserRoutes, createMeRoute } from "./routes/users.js";
 import { createAdminRoutes } from "./routes/admin.js";
 import exercises from "./routes/exercises.js";
 import github from "./routes/github.js";
+import { createCSharpRoutes } from "./csharp/routes.js";
 import { createNoveduActivitiesRouter, NOVEDU_ACTIVITIES_PATH } from "./novedu-agent/activities.js";
 import { createNoveduAgentRouter, NOVEDU_AGENT_PATH } from "./novedu-agent/router.js";
 import { createNoveduTokenSource } from "./novedu-agent/token.js";
@@ -128,6 +129,7 @@ app.use("/admin", ensureAuthenticated, ensureAdmin, createAdminRoutes(cosmosDb))
 app.use("/users", ensureAuthenticated, ensureAdmin, createUserRoutes(cosmosDb, ghPat.value, tanKey));
 app.use("/exercises", ensureAuthenticated, ensureAdmin, await exercises(cosmosDb, kvClient));
 app.use("/github", ensureAuthenticatedWithoutRedirect, await github(cosmosDb, kvClient));
+app.use("/csharp", createCSharpRoutes(cosmosDb, ghPat.value));
 // A bare /playground/ is a directory request, and the client web app answers
 // those with a 301 to its own hostname. Following it would take the student off
 // this origin, where /me, /github and the agent route do not exist. Asking for

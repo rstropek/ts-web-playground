@@ -21,7 +21,7 @@ export async function createRepository(ghPat: string, org: string): Promise<stri
   return;
 }
 
-export async function saveFile(ghPat: string, org: string, repo: string, path: string, content: string | null): Promise<void> {
+export async function saveFile(ghPat: string, org: string, repo: string, path: string, content: string | null, playground = "TypeScript"): Promise<void> {
   const octokit = new Octokit({ auth: ghPat });
 
   const createFile = createOrUpdateTextFile(octokit);
@@ -30,6 +30,6 @@ export async function saveFile(ghPat: string, org: string, repo: string, path: s
     repo,
     path,
     content,
-    message: `Saved in TypeScript Playground at ${new Date().toISOString()}`,
+    message: `Saved in ${playground} Playground at ${new Date().toISOString()}`,
   });
 }

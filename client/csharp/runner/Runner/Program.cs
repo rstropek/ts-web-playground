@@ -43,6 +43,10 @@ public static partial class Host
     [JSImport("rows", "terminal")]
     internal static partial int Rows();
 
+    /// <summary>Reports the warnings of a program that is about to start.</summary>
+    [JSImport("compiled", "terminal")]
+    internal static partial void Compiled(string diagnostics);
+
     [JSExport]
     internal static string Check(string[] fileNames, string[] contents)
         => JsonSerializer.Serialize(Compiler.Check(fileNames, contents), ResultJson.Default.PlaygroundDiagnosticArray);
@@ -102,6 +106,7 @@ public static partial class Host
         var assembly = Assembly.Load(program.Assembly, program.Symbols);
         var main = FindMain(assembly, program.EntryPointName);
         Terminal.Reset();
+        Compiled(JsonSerializer.Serialize(diagnostics, ResultJson.Default.PlaygroundDiagnosticArray));
         try
         {
             var arguments = main.GetParameters().Length == 0 ? null : new object[] { Array.Empty<string>() };

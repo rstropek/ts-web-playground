@@ -8,11 +8,13 @@ import Split from "split.js";
 import { compile } from "./compile";
 import purify from "dompurify";
 import { renderMarkdown } from "./markdown";
+import { createAgentTools } from "./agent/tools";
 import { mountAgentView } from "./agent/view";
 import { initThemes } from "./theme";
 import { getEditorFontSize, mountSettingsDialog, onEditorFontSizeChange } from "./settings";
 import { buildDownload, saveDownload } from "./download";
-import { loadPlaygroundUser, type PlaygroundUser } from "./user";
+import { loadPlaygroundUser, showUserName, type PlaygroundUser } from "./user";
+import { saveToCloud } from "./cloud-save";
 
 const editor = document.getElementById("editor")! as HTMLDivElement;
 const run = document.getElementById("run")! as HTMLButtonElement;
@@ -224,37 +226,12 @@ function mountExercise(ex1: Exercise, exerciseUrl: string, user: PlaygroundUser 
   });
 
   save.style.display = user?.canSaveToCloud ? "" : "none";
-  if (user?.firstName && user.repository) {
-    const repositoryLink = document.createElement("a");
-    repositoryLink.target = "_blank";
-    repositoryLink.href = `https://github.com/Teaching-HTL-Leonding/${encodeURIComponent(user.repository)}`;
-    repositoryLink.textContent = user.firstName;
-    userName.replaceChildren(repositoryLink);
-  } else {
-    userName.textContent = user?.firstName ?? "Anonymous";
-  }
+  showUserName(userName, user);
 
   run.addEventListener("click", runCode);
 
   save.addEventListener("click", async () => {
-    let success = true;
-    for (const file of files.getEditableFiles()) {
-      const result = await fetch("/github/exercise/save", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          title: ex1.title,
-          fileName: file.fileName,
-          content: file.model.getValue(),
-        }),
-      });
-      if (!result.ok) {
-        success = false;
-        break;
-      }
-    }
+    const success = await saveToCloud(files, ex1.title);
     showMessage(success ? `Files saved successfully` : `Error saving files`);
   });
 
@@ -296,7 +273,7 @@ function mountExercise(ex1: Exercise, exerciseUrl: string, user: PlaygroundUser 
     readOnly: !initialFile?.isEditable,
   });
   onEditorFontSizeChange((fontSize) => monacoEditor.updateOptions({ fontSize }));
-  mountAgentView(files, monaco, ex1.descriptionMd, user === null);
+  mountAgentView(createAgentTools(files, monaco, ex1.descriptionMd), monaco, user === null);
 
   fileNames.addEventListener("change", function () {
     const fileName = fileNames.value;

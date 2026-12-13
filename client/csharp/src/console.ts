@@ -9,6 +9,9 @@ export type ConsoleCallbacks = {
   onResize(columns: number, rows: number): void;
 };
 
+/** More would only cost the agent time and money. */
+const MAX_TEXT_LINES = 200;
+
 /** The terminal next to the editor. */
 export function mountConsole(container: HTMLElement, callbacks: ConsoleCallbacks) {
   const terminal = new Terminal({
@@ -76,6 +79,21 @@ export function mountConsole(container: HTMLElement, callbacks: ConsoleCallbacks
         then();
       }),
     reset: () => terminal.reset(),
+    /** What the terminal shows, including the last lines that scrolled out of view. */
+    async getText(): Promise<string> {
+      // Text is displayed with a delay, wait for what is still on its way.
+      await new Promise<void>((resolve) => terminal.write("", resolve));
+      const buffer = terminal.buffer.active;
+      let end = buffer.length;
+      while (end > 0 && !buffer.getLine(end - 1)!.translateToString(true)) end--;
+
+      let text = "";
+      for (let i = Math.max(0, end - MAX_TEXT_LINES); i < end; i++) {
+        const isContinued = i + 1 < end && buffer.getLine(i + 1)!.isWrapped;
+        text += buffer.getLine(i)!.translateToString(!isContinued) + (isContinued ? "" : "\n");
+      }
+      return text;
+    },
     focus: () => terminal.focus(),
   };
 }

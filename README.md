@@ -24,7 +24,7 @@ Redis stores sessions; Cosmos DB stores users and exercise metadata, not the YAM
 | Path | Role | Primary entry point |
 | --- | --- | --- |
 | `client/` | Vite SPA: Monaco editor, YAML loading, in-browser compilation, iframe output, local/cloud saves | `client/src/main.ts` |
-| `client/csharp/` | Experimental standalone C# console playground, see its [README](client/csharp/README.md) | `client/csharp/src/main.ts` |
+| `client/csharp/` | Experimental C# console playground with its own exercise list at `/csharp`, see its [README](client/csharp/README.md) | `client/csharp/src/main.ts` |
 | `server/` | Express app: menus, authentication, admin UI, proxies, GitHub persistence, and client reverse proxy | `server/src/main.ts` |
 | `exercises/` | Versioned YAML exercise definitions, reference solutions, and media, grouped by topic | `exercises/emptyPlayground.yaml` |
 | `exercises_cs/` | Exercises and reference solutions for the experimental C# playground | `exercises_cs/0050-Loops/christmas-tree.yaml` |

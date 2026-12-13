@@ -36,6 +36,7 @@ async function create(cosmosDb: Database): Promise<express.Router> {
       isAdmin: req.session.isAdmin,
       groupedExercises,
       isDevelopment: process.env.NODE_ENV === "development",
+      playgroundPath: "/playground",
     });
   });
 

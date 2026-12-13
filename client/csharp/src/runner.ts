@@ -23,6 +23,7 @@ type WorkerMessage =
   | { type: "ready" }
   | { type: "output"; text: string }
   | { type: "checked"; id: number; diagnostics: Diagnostic[] }
+  | { type: "compiled"; diagnostics: Diagnostic[] }
   | ({ type: "finished" } & RunResult)
   | { type: "intelliSenseReady" }
   | { type: "answer"; id: number; result: unknown }
@@ -182,8 +183,11 @@ export class CSharpRunner {
         break;
       }
       case "checked":
-        // A run that started in the meantime reports the newer diagnostics.
+        // A run that started in the meantime reports its own diagnostics.
         if (message.id === this.lastCheck && this.state === "ready") this.callbacks.onChecked(message.diagnostics);
+        break;
+      case "compiled":
+        this.callbacks.onChecked(message.diagnostics);
         break;
       case "finished":
         this.setState("ready");

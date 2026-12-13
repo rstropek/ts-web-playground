@@ -151,3 +151,51 @@ test.describe("errors", () => {
     });
   }
 });
+
+test("the agent reads the console and the compiler errors", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("csharp_noveduApiKey", "nvk-test"));
+  await page.route("**/api/novedu-agent/key-check", (route) => route.fulfill({ json: { status: "valid" } }));
+  // The first answer of the simulated agent calls both tools, the second one is text.
+  const requests: { messages: { role: string; content: string }[] }[] = [];
+  await page.route("**/api/novedu-agent?playground=csharp", (route) => {
+    const { threadId, runId, messages } = route.request().postDataJSON();
+    requests.push({ messages });
+    const answer = requests.length === 1
+      ? ["get_console_output", "get_csharp_errors"].flatMap((toolCallName) => [
+          { type: "TOOL_CALL_START", toolCallId: toolCallName, toolCallName },
+          { type: "TOOL_CALL_ARGS", toolCallId: toolCallName, delta: "{}" },
+          { type: "TOOL_CALL_END", toolCallId: toolCallName },
+        ])
+      : [
+          { type: "TEXT_MESSAGE_START", messageId: "answer", role: "assistant" },
+          { type: "TEXT_MESSAGE_CONTENT", messageId: "answer", delta: "I see." },
+          { type: "TEXT_MESSAGE_END", messageId: "answer" },
+        ];
+    const events = [{ type: "RUN_STARTED", threadId, runId }, ...answer, { type: "RUN_FINISHED", threadId, runId }];
+    return route.fulfill({
+      contentType: "text/event-stream",
+      body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join(""),
+    });
+  });
+
+  await open(page, `int unused;\nConsole.Write("Name: ");\nConsole.WriteLine($"Hello {Console.ReadLine()}!");\nConsole.ReadLine();`);
+  await run(page);
+  await enter(page, "Anna");
+  await expect(output(page)).toContainText("Hello Anna!");
+
+  await page.locator("#agent-selector").click();
+  await page.locator("#agent-message").fill("What does my program do?");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#agent-chat")).toContainText("Read console");
+  await expect(page.locator("#agent-chat")).toContainText("I see.");
+
+  const [consoleOutput, errors] = requests[1].messages
+    .filter((message) => message.role === "tool")
+    .map((message) => JSON.parse(message.content));
+  expect(consoleOutput).toEqual({
+    status: "running",
+    code_changed_since_run: false,
+    output: "Name: Anna\nHello Anna!\n",
+  });
+  expect(errors).toMatchObject([{ id: "CS0168", severity: "warning", startLine: 1 }]);
+});

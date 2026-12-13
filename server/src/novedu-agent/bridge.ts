@@ -215,9 +215,9 @@ export async function bridgeChatCompletionStream({
   }
 }
 
-export function createChatCompletionRequest(input: RunAgentInput) {
+export function createChatCompletionRequest(input: RunAgentInput, systemMessage = NOVEDU_SYSTEM_MESSAGE) {
   const messages: ChatCompletionMessageParam[] = [
-    { role: "system", content: NOVEDU_SYSTEM_MESSAGE },
+    { role: "system", content: systemMessage },
     ...toChatMessages(input.messages),
   ];
   const tools = toChatTools(input.tools);

@@ -1,10 +1,9 @@
 import type * as monaco from "monaco-editor";
-import type { Files } from "../files";
 import { renderMarkdown } from "../markdown";
 import { summarizeToolCall } from "./rendering";
 import { clearStoredApiKey, getStoredActivityTitle, getStoredApiKey, onStoredApiKeyRemoved, setStoredApiKey } from "./key-storage";
 import { endAgentLogin, loadActivities, parseActivityCode, requestActivityKey, type ActivitiesResult } from "./activities";
-import { createAgentTools } from "./tools";
+import type { AgentToolSet } from "./tools";
 import { AgentController, verifyApiKey } from "./transport";
 
 const ACTIVITY_MESSAGES = {
@@ -12,11 +11,18 @@ const ACTIVITY_MESSAGES = {
   unavailable: "Could not load your Novedu activities right now.",
 };
 
+/** For another playground that uses the same agent view. */
+export interface AgentViewOptions {
+  url?: string;
+  keyNamespace?: string;
+  summarizeTool?: (name: string, args: unknown) => string;
+}
+
 export function mountAgentView(
-  files: Files,
+  tools: AgentToolSet,
   monacoApi: typeof monaco,
-  exerciseSpecMarkdown: string,
   isAnonymous: boolean,
+  { url, keyNamespace, summarizeTool = summarizeToolCall }: AgentViewOptions = {},
 ) {
   const section = document.getElementById("agent")! as HTMLElement;
   const start = document.getElementById("agent-start")! as HTMLDivElement;
@@ -133,7 +139,8 @@ export function mountAgentView(
   const startSession = (apiKey: string, activityTitle = "") => {
     controller = new AgentController({
       apiKey,
-      tools: createAgentTools(files, monacoApi, exerciseSpecMarkdown),
+      tools,
+      url,
       callbacks: {
         onUserMessage(content) {
           const message = document.createElement("div");
@@ -178,7 +185,7 @@ export function mountAgentView(
           const details = document.createElement("details");
           details.className = "agent-tool-call";
           const summary = document.createElement("summary");
-          summary.textContent = summarizeToolCall(name, {});
+          summary.textContent = summarizeTool(name, {});
           details.appendChild(summary);
           chat.appendChild(details);
           toolEntries.set(toolCallId, details);
@@ -187,7 +194,7 @@ export function mountAgentView(
         onToolComplete(toolCallId, name, args, result) {
           const details = toolEntries.get(toolCallId);
           if (!details) return;
-          details.querySelector("summary")!.textContent = summarizeToolCall(name, args);
+          details.querySelector("summary")!.textContent = summarizeTool(name, args);
           const argumentsTitle = document.createElement("strong");
           argumentsTitle.textContent = "Arguments";
           const argumentsText = document.createElement("pre");
@@ -222,7 +229,7 @@ export function mountAgentView(
           // A key that died mid-session would otherwise be restored on the next
           // page load and fail again. Only a flat rejection counts: a closed or
           // expired activity leaves the key itself perfectly good.
-          if (code === "invalid_api_key") clearStoredApiKey();
+          if (code === "invalid_api_key") clearStoredApiKey(keyNamespace);
         },
       },
     });
@@ -278,7 +285,7 @@ export function mountAgentView(
     showLoading("Starting the activity…");
     const result = await requestActivityKey(code);
     if (result.status === "ready") {
-      setStoredApiKey(result.apiKey, result.title);
+      setStoredApiKey(result.apiKey, result.title, keyNamespace);
       startSession(result.apiKey, result.title);
     } else if (result.status === "not-found" || result.status === "unavailable") {
       // Neither says anything about the list, so the student can simply try again.
@@ -307,7 +314,7 @@ export function mountAgentView(
   // Logs in only the agent, unless the playground itself uses the school login.
   loginLink.href = `/login?for=agent&returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`;
   // Whoever logs in starts fresh instead of getting the activity from before.
-  loginLink.addEventListener("click", clearStoredApiKey);
+  loginLink.addEventListener("click", () => clearStoredApiKey(keyNamespace));
   retryButton.addEventListener("click", () => void openStart());
   useKeyButton.addEventListener("click", () => {
     keyForm.hidden = false;
@@ -331,7 +338,7 @@ export function mountAgentView(
     const result = await verifyApiKey(apiKey);
     // Only a key that has just been proven to work is worth remembering.
     if (result.status === "valid") {
-      setStoredApiKey(apiKey);
+      setStoredApiKey(apiKey, undefined, keyNamespace);
       startSession(apiKey);
       return;
     }
@@ -373,14 +380,14 @@ export function mountAgentView(
     leaveChat();
     showLoading("Logging out…");
     await endAgentLogin();
-    clearStoredApiKey(); // Last, because other tabs react to it.
+    clearStoredApiKey(keyNamespace); // Last, because other tabs react to it.
     await showLoggedOut();
   });
   onStoredApiKeyRemoved(() => {
     if (!controller) return;
     leaveChat();
     void showLoggedOut();
-  });
+  }, keyNamespace);
 
   stopButton.addEventListener("click", () => controller?.stop());
   startOverButton.addEventListener("click", () => {
@@ -407,24 +414,24 @@ export function mountAgentView(
   async function restoreStoredKey() {
     // Only a school login gives a key with a title. If that login is over, for example
     // because the session expired, the agent must not stay logged in.
-    if (isAnonymous && getStoredActivityTitle()) {
+    if (isAnonymous && getStoredActivityTitle(keyNamespace)) {
       showLoading("Opening your activity…");
       const result = await loadActivities();
       if (result.status === "login-needed") {
-        clearStoredApiKey();
+        clearStoredApiKey(keyNamespace);
         return showStart(result);
       }
     }
 
-    const apiKey = getStoredApiKey();
+    const apiKey = getStoredApiKey(keyNamespace);
     if (!apiKey) return openStart();
 
     showLoading("Opening your activity…");
     const result = await verifyApiKey(apiKey);
-    if (result.status === "valid") return startSession(apiKey, getStoredActivityTitle());
+    if (result.status === "valid") return startSession(apiKey, getStoredActivityTitle(keyNamespace));
     // "closed" and "unknown" say nothing bad about the key itself, so it stays put
     // and will be picked up again on the next load.
-    if (result.status === "invalid") clearStoredApiKey();
+    if (result.status === "invalid") clearStoredApiKey(keyNamespace);
     await openStart(
       result.status === "unknown" ? `${result.message} Reload the page later, or start again here.` : result.message,
       result.status === "invalid",

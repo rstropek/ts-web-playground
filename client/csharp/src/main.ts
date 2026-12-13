@@ -1,6 +1,8 @@
 import * as monaco from "monaco-editor";
 import monacoEditorWorker from "monaco-editor/editor/editor.worker?worker";
 import Split from "split.js";
+import { mountAgentView } from "../../src/agent/view";
+import { saveToCloud } from "../../src/cloud-save";
 import { buildDownload, saveDownload } from "../../src/download";
 import { mountEditorDraft } from "../../src/editor-draft";
 import {
@@ -15,10 +17,12 @@ import { mountLocalSaves } from "../../src/local-saves";
 import { renderMarkdown } from "../../src/markdown";
 import { getEditorFontSize, mountSettingsDialog, onEditorFontSizeChange } from "../../src/settings";
 import { initThemes } from "../../src/theme";
-import { loadPlaygroundUser } from "../../src/user";
+import { loadPlaygroundUser, showUserName, type PlaygroundUser } from "../../src/user";
+import { createCSharpAgentTools, summarizeCSharpToolCall, type ProgramInfo } from "./agent-tools";
 import { mountConsole } from "./console";
 import { mountIntelliSense } from "./intellisense";
 import { CSharpRunner, type Diagnostic, type RunnerState, type SourceFile } from "./runner";
+import { STORAGE_NAMESPACE } from "./storage";
 
 const MAIN_FILE = "Program.cs";
 const EMPTY_PLAYGROUND = `${import.meta.env.BASE_URL}samples/empty.yaml`;
@@ -33,29 +37,35 @@ function element<T extends HTMLElement>(id: string): T {
 const app = element("app-container");
 const run = element<HTMLButtonElement>("run");
 const fileNames = element<HTMLSelectElement>("fileNames");
+const save = element<HTMLButtonElement>("save");
 const localSaves = element<HTMLButtonElement>("localSaves");
 const downloadButton = element<HTMLButtonElement>("download");
 const loadSolution = element<HTMLButtonElement>("loadSolution");
 const startupStatus = element("startup-status");
 const startupProgress = element<HTMLProgressElement>("startup-progress");
 
-type ActiveView = "code" | "result" | "spec";
+type ActiveView = "code" | "result" | "spec" | "agent";
 
 function setActiveView(view: ActiveView) {
   app.dataset.activeView = view;
-  for (const name of ["code", "result", "spec"]) {
+  for (const name of ["code", "result", "spec", "agent"]) {
     element(`${name}-view-button`).setAttribute("aria-pressed", String(view === name));
   }
   // Code is only a view of its own on narrow screens.
-  element("result-selector").classList.toggle("selected", view !== "spec");
+  element("result-selector").classList.toggle("selected", view === "result" || view === "code");
   element("spec-selector").classList.toggle("selected", view === "spec");
+  element("agent-selector").classList.toggle("selected", view === "agent");
 }
 
-for (const view of ["code", "result", "spec"] as const) {
+for (const view of ["code", "result", "spec", "agent"] as const) {
   element(`${view}-view-button`).addEventListener("click", () => setActiveView(view));
 }
 element("result-selector").addEventListener("click", () => setActiveView("result"));
 element("spec-selector").addEventListener("click", () => setActiveView("spec"));
+element("agent-selector").addEventListener("click", () => setActiveView("agent"));
+element("back").addEventListener("click", () => {
+  window.location.href = "/csharp";
+});
 setActiveView(window.matchMedia("(max-width: 767px)").matches ? "code" : "result");
 
 // On narrow screens, the secondary buttons are in a menu.
@@ -116,14 +126,20 @@ async function loadCSharpExercise(url: string): Promise<Exercise> {
 }
 
 /** The result settles once C# is loaded. */
-function mountExercise(exercise: Exercise, exerciseUrl: string, owner: string | null | undefined): Promise<void> {
+function mountExercise(
+  exercise: Exercise,
+  exerciseUrl: string,
+  user: PlaygroundUser | null | undefined
+): Promise<void> {
   const files = new Files(exercise);
-  const draft = mountEditorDraft(files, exerciseUrl, owner, element("draft-status"));
-  mountLocalSaves(localSaves, files, fileNames, draft.clear, "csharp_");
+  const draft = mountEditorDraft(files, exerciseUrl, user === null ? null : user?.userId, element("draft-status"));
+  mountLocalSaves(localSaves, files, fileNames, draft.clear, STORAGE_NAMESPACE);
 
   document.title = `${exercise.title} - C# Playground`;
   element("title").textContent = exercise.title;
-  void renderMarkdown(element("spec"), exercise.descriptionMd ?? "", monaco);
+  const spec = exercise.descriptionMd ?? "";
+  void renderMarkdown(element("spec"), spec, monaco);
+  showUserName(element("userName"), user);
 
   const names = files.getFileNames();
   fileNames.replaceChildren(...names.map((name) => new Option(name, name)));
@@ -151,9 +167,15 @@ function mountExercise(exercise: Exercise, exerciseUrl: string, owner: string | 
 
   mountSolution(exercise, exerciseUrl, files, draft.clear);
   mountDownload(exercise, files);
-  const { runCode, loaded } = mountRunner(files, editor);
+  mountCloudSave(exercise, files, user);
+  const { runCode, loaded, program } = mountRunner(files, editor);
+  mountAgentView(createCSharpAgentTools(files, monaco, spec, program), monaco, user === null, {
+    url: "/api/novedu-agent?playground=csharp",
+    keyNamespace: STORAGE_NAMESPACE,
+    summarizeTool: summarizeCSharpToolCall,
+  });
 
-  editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => localSaves.click());
+  editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => (save.hidden ? localSaves : save).click());
   editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyR, runCode);
 
   Split(["#editor", "#result-area"], { direction: "horizontal" });
@@ -196,6 +218,14 @@ function mountSolution(
   });
 }
 
+function mountCloudSave(exercise: Exercise, files: Files, user: PlaygroundUser | null | undefined) {
+  save.hidden = !user?.canSaveToCloud;
+  save.addEventListener("click", async () => {
+    const success = await saveToCloud(files, exercise.title, "/csharp/save").catch(() => false);
+    showMessage(success ? "Files saved successfully" : "Error saving files");
+  });
+}
+
 function mountDownload(exercise: Exercise, files: Files) {
   const editableFiles = files.getEditableFiles();
   downloadButton.hidden = editableFiles.length === 0;
@@ -214,12 +244,15 @@ function mountDownload(exercise: Exercise, files: Files) {
   });
 }
 
-/** Returns a function that runs the current code, and a promise that settles once C# is loaded. */
+/** The result runs the current code, settles once C# is loaded, and tells the agent about the program. */
 function mountRunner(
   files: Files,
   editor: monaco.editor.IStandaloneCodeEditor
-): { runCode: () => void; loaded: Promise<void> } {
+): { runCode: () => void; loaded: Promise<void>; program: ProgramInfo } {
   let state: RunnerState = "loading";
+  let lastDiagnostics: Diagnostic[] = [];
+  /** The code of the last run. */
+  let lastRun: string | undefined;
   // The runner also loads again after Stop. By then, these two have no effect any more.
   let onLoaded!: () => void;
   let onLoadFailed!: (error: Error) => void;
@@ -291,6 +324,7 @@ function mountRunner(
   }
 
   function showMarkers(diagnostics: Diagnostic[]) {
+    lastDiagnostics = diagnostics;
     for (const name of files.getFileNames()) {
       monaco.editor.setModelMarkers(
         files.getFile(name)!.model,
@@ -315,7 +349,9 @@ function mountRunner(
     // Not only once the program starts. Until then, Enter would press the button
     // that says Stop by now.
     terminal.focus();
-    runner.run(currentFiles());
+    const sourceFiles = currentFiles();
+    lastRun = JSON.stringify(sourceFiles);
+    runner.run(sourceFiles);
   };
 
   const terminal = mountConsole(element("terminal"), {
@@ -336,7 +372,15 @@ function mountRunner(
   }
 
   run.addEventListener("click", () => (state === "running" ? stop() : runCode()));
-  return { runCode, loaded };
+  const program: ProgramInfo = {
+    getDiagnostics: () => lastDiagnostics,
+    getConsoleOutput: async () => ({
+      status: lastRun === undefined ? "not started" : state === "running" ? "running" : "ended",
+      code_changed_since_run: lastRun !== undefined && lastRun !== JSON.stringify(currentFiles()),
+      output: await terminal.getText(),
+    }),
+  };
+  return { runCode, loaded, program };
 }
 
 function formatDiagnostic(d: Diagnostic): string {
@@ -362,7 +406,7 @@ async function startPlayground() {
   let loaded: Promise<void>;
   try {
     const [exercise, user] = await Promise.all([loadCSharpExercise(exerciseUrl), loadPlaygroundUser()]);
-    loaded = mountExercise(exercise, exerciseUrl, user === null ? null : user?.userId);
+    loaded = mountExercise(exercise, exerciseUrl, user);
   } catch (error) {
     console.error(error);
     askForExercise(`Could not open the exercise: ${errorText(error)}`, exerciseUrl);

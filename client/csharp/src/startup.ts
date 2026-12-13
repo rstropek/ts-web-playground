@@ -1,4 +1,6 @@
 import { ring } from "ldrs";
+import { adoptApiKeyFromUrl } from "../../src/agent/key-storage";
+import { STORAGE_NAMESPACE } from "./storage";
 
 // Like ../../src/startup.ts, but it also waits for the .NET runtime.
 
@@ -7,6 +9,7 @@ const app = document.getElementById("app-container")!;
 
 async function startPlayground() {
   try {
+    adoptApiKeyFromUrl(STORAGE_NAMESPACE);
     ring.register();
     const { playgroundReady } = await import("./main");
     await playgroundReady;

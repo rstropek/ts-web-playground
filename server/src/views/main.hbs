@@ -1,4 +1,4 @@
-<main class="student-dashboard" data-exercise-board>
+<main class="student-dashboard" data-exercise-board{{#if progressKey}} data-progress-key="{{progressKey}}"{{/if}}>
   <header class="dashboard-intro">
     <h2>What would you like to work on?</h2>
     <p>Choose an exercise and keep track of how it is going. You can change your status at any time.</p>
@@ -70,11 +70,11 @@
             <article class="exercise-card" data-exercise-card data-exercise-id="{{id}}" data-status="unmarked">
               <div class="exercise-card-topline">
                 <span class="exercise-status-label" data-status-label>Not marked</span>
-                <a class="exercise-open-link" href="/playground?exerciseUrl={{yamlUrl}}" aria-label="Open {{title}}">
+                <a class="exercise-open-link" href="{{@root.playgroundPath}}?exerciseUrl={{yamlUrl}}" aria-label="Open {{title}}">
                   Open {{> icon name="arrow-right"}}
                 </a>
               </div>
-              <h3><a class="exercise-title" href="/playground?exerciseUrl={{yamlUrl}}">{{title}}</a></h3>
+              <h3><a class="exercise-title" href="{{@root.playgroundPath}}?exerciseUrl={{yamlUrl}}">{{title}}</a></h3>
               <div class="exercise-status-picker" role="group" aria-label="My status">
                 <button class="status-choice status-choice-working" type="button" data-status-option="working"
                   data-tooltip="Working on it" aria-label="Working on it" aria-pressed="false"></button>

@@ -59,6 +59,7 @@ const { setModuleImports, getAssemblyExports, getConfig, runMain, INTERNAL } = a
   .create();
 
 setModuleImports("terminal", {
+  compiled: (diagnostics) => postMessage({ type: "compiled", diagnostics: JSON.parse(diagnostics) }),
   write(text) {
     postMessage({ type: "output", text });
     outputCount++;
