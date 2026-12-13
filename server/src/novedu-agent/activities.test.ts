@@ -44,6 +44,7 @@ describe("Novedu activities route", () => {
   // A TAN session carries the user ID of the school login.
   it.each([
     [{ loginMethod: "tan", userId: "oid.tenant" }, "key-only"],
+    [{ loginMethod: "tan", userId: "oid.tenant", agentUserId: "oid.tenant" }, "key-only"],
     [{ loginMethod: "anonymous", userId: "~~anonymous~~" }, "login-needed"],
     [{ userId: "oid.tenant" }, "login-needed"],
     [{}, "login-needed"],
@@ -54,6 +55,18 @@ describe("Novedu activities route", () => {
     expect(await choose(url)).toEqual({ status });
     expect(getToken).not.toHaveBeenCalled();
     expect(novedu).not.toHaveBeenCalled();
+  });
+
+  it("uses a login that is only for the agent until the agent is logged out", async () => {
+    const session: Partial<SessionData> = { loginMethod: "anonymous", userId: "~~anonymous~~", agentUserId: "oid.agent" };
+    const { url, getToken } = await startApp(session, Response.json([arrays]));
+
+    expect(await (await fetch(url)).json()).toMatchObject({ status: "ready" });
+    expect(getToken).toHaveBeenCalledWith("oid.agent");
+
+    await fetch(url, { method: "DELETE" });
+    expect(await (await fetch(url)).json()).toEqual({ status: "login-needed" });
+    expect(session.userId).toBe("~~anonymous~~");
   });
 
   it("asks for a new login when Entra gives no token", async () => {

@@ -17,6 +17,8 @@ async function create(cosmosDb: Database): Promise<express.Router> {
       return res.redirect("/main");
     }
 
+    // The page also removes the agent's key from the browser (see home.hbs).
+    delete req.session.agentUserId;
     res.render("home", { layout: 'homeLayout.hbs', tanError: tanErrorMessages[String(req.query.tanError)] });
   });
 

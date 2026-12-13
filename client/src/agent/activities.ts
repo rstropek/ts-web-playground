@@ -52,6 +52,15 @@ export async function requestActivityKey(code: string): Promise<ActivityKeyResul
   }
 }
 
+/** Ends a school login that was only for the agent. */
+export async function endAgentLogin() {
+  try {
+    await fetch(ACTIVITIES_URL, { method: "DELETE" });
+  } catch {
+    // Without the server there is no login to end.
+  }
+}
+
 /** Accepts what teachers share: the bare code or the link to the activity. */
 export function parseActivityCode(input: string): string | undefined {
   let code = input.trim();

@@ -3,7 +3,7 @@ import type { Files } from "../files";
 import { renderMarkdown } from "../markdown";
 import { summarizeToolCall } from "./rendering";
 import { clearStoredApiKey, getStoredActivityTitle, getStoredApiKey, onStoredApiKeyRemoved, setStoredApiKey } from "./key-storage";
-import { loadActivities, parseActivityCode, requestActivityKey, type ActivitiesResult } from "./activities";
+import { endAgentLogin, loadActivities, parseActivityCode, requestActivityKey, type ActivitiesResult } from "./activities";
 import { createAgentTools } from "./tools";
 import { AgentController, verifyApiKey } from "./transport";
 
@@ -302,17 +302,12 @@ export function mountAgentView(
     messageForm.hidden = true;
   };
 
-  const logout = () => {
-    if (!controller) return;
-    clearStoredApiKey();
-    leaveChat();
-    void openStart("You are logged out of the agent.");
-  };
+  const showLoggedOut = () => openStart("You are logged out of the agent.");
 
-  loginLink.href = `/login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+  // Logs in only the agent, unless the playground itself uses the school login.
+  loginLink.href = `/login?for=agent&returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`;
   // Whoever logs in starts fresh instead of getting the activity from before.
   loginLink.addEventListener("click", clearStoredApiKey);
-  document.getElementById("agent-login-draft")!.hidden = !isAnonymous;
   retryButton.addEventListener("click", () => void openStart());
   useKeyButton.addEventListener("click", () => {
     keyForm.hidden = false;
@@ -374,8 +369,18 @@ export function mountAgentView(
     leaveChat();
     void openStart();
   });
-  logoutButton.addEventListener("click", logout);
-  onStoredApiKeyRemoved(logout);
+  logoutButton.addEventListener("click", async () => {
+    leaveChat();
+    showLoading("Logging out…");
+    await endAgentLogin();
+    clearStoredApiKey(); // Last, because other tabs react to it.
+    await showLoggedOut();
+  });
+  onStoredApiKeyRemoved(() => {
+    if (!controller) return;
+    leaveChat();
+    void showLoggedOut();
+  });
 
   stopButton.addEventListener("click", () => controller?.stop());
   startOverButton.addEventListener("click", () => {
@@ -402,7 +407,14 @@ export function mountAgentView(
   async function restoreStoredKey() {
     // Only a school login gives a key with a title. If that login is over, for example
     // because the session expired, the agent must not stay logged in.
-    if (isAnonymous && getStoredActivityTitle()) clearStoredApiKey();
+    if (isAnonymous && getStoredActivityTitle()) {
+      showLoading("Opening your activity…");
+      const result = await loadActivities();
+      if (result.status === "login-needed") {
+        clearStoredApiKey();
+        return showStart(result);
+      }
+    }
 
     const apiKey = getStoredApiKey();
     if (!apiKey) return openStart();

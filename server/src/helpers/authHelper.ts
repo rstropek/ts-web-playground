@@ -14,6 +14,10 @@ declare module "express-session" {
     isAdmin?: boolean;
     /** A TAN login has the same userId as the school login of that student. */
     loginMethod?: "school" | "tan" | "anonymous";
+    /** The running login is only for the coding agent. */
+    agentLogin?: boolean;
+    /** School account used only for the coding agent, without a school login to the playground. */
+    agentUserId?: string;
   }
 }
 

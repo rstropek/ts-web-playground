@@ -67,12 +67,19 @@ export function createNoveduActivitiesRouter(options: NoveduActivitiesRouterOpti
     res.json(typeof apiKey === "string" ? { status: "ready", apiKey, title } : { status: "unavailable" });
   });
 
+  // "Logout Agent". A school login to the playground is not affected.
+  router.delete("/", (req, res) => {
+    delete req.session.agentUserId;
+    res.status(204).end();
+  });
+
   async function askNovedu(req: express.Request, code?: string): Promise<NoveduAnswer> {
-    const { loginMethod, userId } = req.session;
+    const { loginMethod } = req.session;
     // A TAN login carries the same user ID as the student's school login, but it is
     // no proof of the school account.
     if (loginMethod === "tan") return { status: "key-only" };
-    if (loginMethod !== "school" || !userId) return { status: "login-needed" };
+    const userId = loginMethod === "school" ? req.session.userId : req.session.agentUserId;
+    if (!userId) return { status: "login-needed" };
 
     try {
       const token = await options.getToken(userId);

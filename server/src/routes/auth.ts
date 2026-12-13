@@ -25,6 +25,9 @@ async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Databas
     if (isPlaygroundPath(req.query.returnTo)) {
       req.session.returnTo = req.query.returnTo;
     }
+    // Set on every login, so that an abandoned agent login has no effect on the next one.
+    // With a school login there is nothing to separate: logging in again just renews it.
+    req.session.agentLogin = req.query.for === "agent" && req.session.loginMethod !== "school";
 
     const authCodeUrlParameters = {
       scopes: ["user.read"],
@@ -45,6 +48,15 @@ async function create(pca: msal.ConfidentialClientApplication, cosmosDb: Databas
     };
 
     const response = await pca.acquireTokenByCode(tokenRequest);
+
+    if (req.session.agentLogin) {
+      req.session.agentUserId = response.account?.homeAccountId;
+      const returnTo = req.session.returnTo || "/main";
+      delete req.session.agentLogin;
+      delete req.session.returnTo;
+      res.redirect(returnTo);
+      return;
+    }
 
     const user = await getUserDetails(pca, response.account?.homeAccountId!);
 
