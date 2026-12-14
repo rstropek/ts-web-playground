@@ -60,23 +60,25 @@
           <button type="button" data-view="result" aria-pressed="false" aria-controls="result-area">Result</button>
           <button type="button" data-view="spec" aria-pressed="false" aria-controls="spec">Spec</button>
           <button type="button" data-view="agent" aria-pressed="false" aria-controls="agent">Agent</button>
-          <button type="button" data-view="none" aria-pressed="true" aria-controls="result-area" title="Show only the editor">None</button>
         </nav>
+        <!-- Pane controls use Lucide Static chevrons. See lucide-LICENSE.txt. -->
+        <button id="hide-preview" class="pane-toggle" type="button" aria-label="Hide Preview" title="Hide Preview" aria-controls="result-area" aria-expanded="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        </button>
         <div id="userName"></div>
       </div>
       <!-- Outside .right on purpose: .right is hidden below 767px, the gear must stay reachable. -->
       <button id="settings" type="button" aria-label="Settings" aria-haspopup="dialog">⚙</button>
     </div>
     <nav id="view-navigation" aria-label="Playground views">
+      <button type="button" data-view="none" aria-pressed="true" aria-controls="editor">Code</button>
       <button type="button" data-view="result" aria-pressed="false" aria-controls="result-area">Result</button>
       <button type="button" data-view="spec" aria-pressed="false" aria-controls="spec">Spec</button>
       <button type="button" data-view="agent" aria-pressed="false" aria-controls="agent">Agent</button>
-      <button type="button" data-view="none" aria-pressed="true" aria-controls="editor" title="Show only the editor">None</button>
     </nav>
-    <!-- Pane controls use Lucide Static chevrons. See lucide-LICENSE.txt. -->
     <div id="content">
       <div id="editor"></div>
-      <div id="result-area">
+      <div id="result-area" class="preview-pane">
         <div id="result">
           <iframe id="result-frame"></iframe>
           <div id="spec">no exercise description</div>
@@ -164,6 +166,9 @@
           </form>
         </section>
       </div>
+      <button id="show-preview" class="pane-toggle pane-reopen" type="button" aria-label="Show Preview" title="Show Preview" aria-controls="result-area" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      </button>
     </div>
   </div>
 

@@ -34,6 +34,8 @@ const localSaves = document.getElementById("localSaves")! as HTMLButtonElement;
 const downloadButton = document.getElementById("download")! as HTMLButtonElement;
 const appContainer = document.getElementById("app-container")! as HTMLDivElement;
 const viewButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-view]")];
+const hidePreviewButton = document.querySelector<HTMLButtonElement>("#hide-preview")!;
+const showPreviewButton = document.querySelector<HTMLButtonElement>("#show-preview")!;
 const hideConsoleButton = document.querySelector<HTMLButtonElement>("#hide-console")!;
 const showConsoleButton = document.querySelector<HTMLButtonElement>("#show-console")!;
 
@@ -41,9 +43,11 @@ const debugEnviroment = false;
 
 let monacoEditor: monaco.editor.IStandaloneCodeEditor;
 
-type ActiveView = "result" | "spec" | "agent" | "none";
+type PreviewView = "result" | "spec" | "agent";
+type ActiveView = PreviewView | "none";
 
 const narrowScreen = window.matchMedia("(max-width: 767px)");
+let lastPreviewView: PreviewView = "result";
 let activeView: ActiveView = narrowScreen.matches ? "none" : "result";
 
 function requestEditorLayout() {
@@ -61,6 +65,8 @@ function setActiveView(view: ActiveView) {
   }
   if (view === "none") {
     requestEditorLayout();
+  } else {
+    lastPreviewView = view;
   }
 }
 
@@ -70,8 +76,14 @@ for (const button of viewButtons) {
 
 function collapsePreview() {
   setActiveView("none");
-  viewButtons.find(button => button.dataset.view === "none" && button.getClientRects().length)?.focus();
+  showPreviewButton.focus();
 }
+
+hidePreviewButton.addEventListener("click", collapsePreview);
+showPreviewButton.addEventListener("click", () => {
+  setActiveView(lastPreviewView);
+  hidePreviewButton.focus();
+});
 
 function collapseConsole() {
   appContainer.classList.add("console-collapsed");
@@ -287,7 +299,9 @@ function mountCollapsibleSplit(
   sizes?: number[],
 ) {
   const horizontal = direction === "horizontal";
-  const collapseSize = 32;
+  const collapseSize = horizontal
+    ? Number.parseFloat(getComputedStyle(collapsible).minWidth)
+    : Number.parseFloat(getComputedStyle(appContainer).getPropertyValue("--pane-control-size"));
   const dimension = horizontal ? "width" : "height";
   let sizesBeforeDrag: number[];
   let snappedClosed = false;

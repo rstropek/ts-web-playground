@@ -142,6 +142,8 @@ export function mountFileSelector(
   document.addEventListener("focusin", (event) => {
     if (!list.hidden && !root.contains(event.target as Node)) close();
   });
+  // Clicks inside the preview iframe don't bubble to the parent document.
+  window.addEventListener("blur", close);
 
   return () => files[selectedIndex];
 }

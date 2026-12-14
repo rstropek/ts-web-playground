@@ -73,6 +73,7 @@ select {
 }
 
 .gutter.gutter-horizontal {
+  flex: none;
   background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAeCAYAAADkftS9AAAAIklEQVQoU2M4c+bMfxAGAgYYmwGrIIiDjrELjpo5aiZeMwF+yNnOs5KSvgAAAABJRU5ErkJggg==");
   cursor: col-resize;
   height: calc(100vh - var(--top-bar-height));
@@ -278,6 +279,12 @@ select {
 #editor {
   height: 100%;
   width: 100%;
+  min-width: 0;
+}
+
+/* Keep the console actions reachable even when the window shrinks after a drag. */
+.preview-pane {
+  min-width: 180px;
 }
 
 #result-frame {
@@ -330,11 +337,24 @@ select {
   background-color: var(--top-bar-bg-color);
 }
 
-#app-container[data-active-view="none"] #editor {
-  flex: 1;
-  min-width: 0;
+#top-bar #hide-preview {
+  margin-left: 6px;
+  padding: 0;
 }
 
+@media (width > 767px) {
+  #app-container[data-active-view="none"] #show-preview {
+    display: grid;
+    width: var(--pane-control-size);
+    height: 100%;
+  }
+}
+
+#app-container[data-active-view="none"] #editor {
+  flex: 1;
+}
+
+#app-container[data-active-view="none"] #hide-preview,
 #app-container[data-active-view="none"] #result-area,
 #app-container[data-active-view="none"] #content > .gutter-horizontal,
 #app-container.console-collapsed #output,

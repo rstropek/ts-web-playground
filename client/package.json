@@ -10,6 +10,7 @@
     "bundle-p5-dts": "node ./utils/generateTypeDefBundle.cjs ./node_modules/p5/types ./src/p5-dts.ts",
     "bundle-ts-dts": "node ./utils/generateTypeDefBundle.cjs ./node_modules/typescript/lib ./src/ts-dts.ts",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "dev:csharp": "vite --config csharp/vite.config.ts",
     "build:csharp-runner": "rm -rf csharp/runner/publish csharp/public/runner && cd csharp/runner && dotnet publish Runner -c Release -o publish && cp -r publish/wwwroot ../public/runner",
