@@ -1,4 +1,4 @@
-import type { Files } from "./files";
+import type { EditorFile, Files } from "./files";
 
 function readSnapshot(value: string): [string, string][] {
   const snapshot: unknown = JSON.parse(value);
@@ -15,7 +15,7 @@ function readSnapshot(value: string): [string, string][] {
 export function mountLocalSaves(
   openButton: HTMLButtonElement,
   files: Files,
-  activeFile: HTMLSelectElement,
+  getActiveFile: () => EditorFile | undefined,
   onLoad: (restoredFiles: string[]) => void,
   /** Keeps the saves of another playground on the same origin apart. */
   namespace = ""
@@ -85,7 +85,7 @@ export function mountLocalSaves(
       const snapshot = localStorage.getItem(savePrefix + name);
       if (snapshot === null) {
         const content = localStorage.getItem(legacyPrefix + name);
-        const file = files.getFile(activeFile.value);
+        const file = getActiveFile();
         if (content === null) {
           status.textContent = "This save could not be found.";
         } else if (!file?.isEditable) {

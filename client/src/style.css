@@ -1,6 +1,8 @@
 :root {
   --top-bar-height: 50px;
   --view-navigation-height: 42px;
+  --pane-control-size: 32px;
+  --split-gutter-size: 10px;
   /* --top-bar-bg-color: rgb(233, 231, 255);
   --top-bar-border-color: rgb(140, 131, 240);
   --top-bar-selected-bg-color: rgb(171, 165, 235); */
@@ -155,10 +157,104 @@ select {
   cursor: pointer;
 }
 
-#top-bar select {
-  padding: var(--button-padding);
+#file-selector {
+  position: relative;
+  order: 2;
+  min-width: 0;
+  max-width: min(24vw, 16rem);
+}
+
+#top-bar #file-trigger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  background-color: var(--editor-surface-color);
+  color: var(--editor-fg-color);
+  border-color: var(--editor-border-color);
+  text-align: left;
+}
+
+#file-trigger:focus-visible {
+  outline: 2px solid var(--top-bar-color);
+  outline-offset: 2px;
+}
+
+#file-trigger:disabled {
+  cursor: default;
+}
+
+#file-trigger[aria-expanded="true"] svg:last-child {
+  rotate: 180deg;
+}
+
+#file-selector svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#file-selector svg[hidden] {
+  display: none;
+}
+
+.file-name {
+  flex-grow: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#file-options {
+  position: absolute;
+  z-index: 1000;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(28rem, calc(100vw - 64px));
+  max-height: min(20rem, calc(100dvh - var(--top-bar-height) - 12px));
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--editor-border-color);
   border-radius: var(--border-radius);
-  border: var(--top-bar-border-color) 2px solid;
+  background-color: var(--editor-surface-color);
+  color: var(--editor-fg-color);
+  box-shadow: 0 6px 16px #0003;
+  font-size: var(--button-font-size);
+}
+
+#file-options [role="option"] {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+}
+
+#file-options .file-name {
+  grid-column: 2;
+}
+
+#file-options [aria-selected="true"] {
+  font-weight: 600;
+}
+
+#file-options [role="option"]:hover,
+#file-options [data-active] {
+  background-color: var(--editor-raised-color);
+}
+
+#file-options [data-active] {
+  outline: 1px solid var(--editor-border-color);
+  outline-offset: -1px;
 }
 
 /* Icon button, so it opts out of the boxed #top-bar button look above. */
@@ -186,8 +282,75 @@ select {
 
 #result-frame {
   border: none;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   width: 100%;
+}
+
+#result {
+  display: flex;
+  flex-direction: column;
+}
+
+#output-actions button,
+.pane-toggle {
+  border: 1px solid var(--top-bar-border-color);
+  border-radius: var(--border-radius);
+  background-color: var(--top-bar-selected-bg-color);
+  color: var(--top-bar-color);
+  cursor: pointer;
+}
+
+.pane-toggle {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  flex: none;
+}
+
+.pane-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.pane-toggle svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pane-reopen {
+  display: none;
+  border-radius: 0;
+  background-color: var(--top-bar-bg-color);
+}
+
+#app-container[data-active-view="none"] #editor {
+  flex: 1;
+  min-width: 0;
+}
+
+#app-container[data-active-view="none"] #result-area,
+#app-container[data-active-view="none"] #content > .gutter-horizontal,
+#app-container.console-collapsed #output,
+#app-container.console-collapsed #result-area > .gutter-vertical {
+  display: none;
+}
+
+/* Preserve the inline Split.js sizes so reopening restores the resized panes. */
+#app-container.console-collapsed #result {
+  height: calc(100% - var(--pane-control-size)) !important;
+}
+
+#app-container.console-collapsed #show-console {
+  display: grid;
+  width: 100%;
+  height: var(--pane-control-size);
 }
 
 /* The panels around the editor pick up the editor theme. The iframe has its own
@@ -215,6 +378,7 @@ select {
 
 #app-container[data-active-view="agent"] #result,
 #app-container[data-active-view="agent"] #output,
+#app-container[data-active-view="agent"] #show-console,
 #app-container[data-active-view="agent"] #result-area > .gutter-vertical {
   display: none !important;
 }
@@ -224,6 +388,9 @@ select {
 }
 
 #output-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
   margin: 0;
   padding: 0 0 10px 0;
   width: 100%;
@@ -270,31 +437,45 @@ select {
 }
 
 #output {
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 #output-header {
-  padding: 0 10px 10px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  box-sizing: border-box;
+  height: var(--pane-control-size);
+  flex: none;
+  padding-inline: 10px 4px;
   background-color: var(--top-bar-bg-color);
   color: var(--top-bar-color);
-  height: 30px;
+}
 
-  & button {
-    background-color: var(--top-bar-selected-bg-color);
-    color: var(--top-bar-color);
-    border: 2px solid var(--top-bar-border-color);
-    padding: var(--button-padding);
-    border-radius: var(--border-radius);
-    font-size: var(--button-font-size);
-    cursor: pointer;
-    width: 60px;
-    float: right;
-  }
-  
-  & #output-title {
-    display: inline-block;
-    padding-top: 5px; /* Let the title appear vertically centered */
-  }
+#output-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#output-title,
+#output-actions {
+  /* The resize handle occupies the strip above the heading. */
+  translate: 0 calc(-0.5 * var(--split-gutter-size));
+}
+
+#output-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+
+#output-clear {
+  padding: var(--button-padding);
+  font-size: var(--button-font-size);
 }
 
 .centered {
@@ -326,6 +507,8 @@ select {
 }
 
 .right {
+  display: flex;
+  align-items: center;
   margin-left: auto;
   margin-right: 10px;
 }
@@ -349,7 +532,6 @@ select {
 }
 
 #back { order: 1; }
-#fileNames { order: 2; }
 #run { order: 3; }
 #save { order: 4; }
 #localSaves { order: 5; }
@@ -392,9 +574,9 @@ select {
     min-width: 0;
   }
 
-  #fileNames {
-    min-width: 0;
+  #file-selector {
     width: min(30vw, 140px);
+    max-width: none;
   }
 
   #top-bar .centered {
@@ -435,10 +617,6 @@ select {
     outline-offset: -3px;
   }
 
-  #content {
-    display: block;
-  }
-
   #content > .gutter-horizontal {
     display: none !important;
   }
@@ -449,18 +627,10 @@ select {
     height: 100% !important;
   }
 
-  #app-container[data-active-view="code"] #result-area,
   #app-container[data-active-view="result"] #editor,
   #app-container[data-active-view="spec"] #editor,
   #app-container[data-active-view="agent"] #editor {
     display: none;
-  }
-
-  #app-container[data-active-view="code"] #editor,
-  #app-container[data-active-view="result"] #result-area,
-  #app-container[data-active-view="spec"] #result-area,
-  #app-container[data-active-view="agent"] #result-area {
-    display: block;
   }
 
   #app-container[data-active-view="spec"] #result {
@@ -468,46 +638,40 @@ select {
   }
 
   #app-container[data-active-view="spec"] #output,
+  #app-container[data-active-view="spec"] #show-console,
   #app-container[data-active-view="spec"] #result-area > .gutter-vertical {
     display: none !important;
   }
 }
 
-.select-left {
-  border: 1px solid var(--top-bar-border-color);
+.view-selector {
+  display: flex;
+}
+
+#top-bar .view-selector button {
+  border-radius: 0;
+  background-color: transparent;
+}
+
+#top-bar .view-selector button + button {
+  border-left: none;
+}
+
+#top-bar .view-selector button:first-child {
   border-radius: var(--border-radius) 0 0 var(--border-radius);
-  padding: var(--button-padding);
-  margin-right: 0;
-  cursor: pointer;
-  font-size: var(--button-font-size);
 }
 
-.select-right {
-  border: 1px solid var(--top-bar-border-color);
-  border-left: none;
+#top-bar .view-selector button:last-child {
   border-radius: 0 var(--border-radius) var(--border-radius) 0;
-  padding: var(--button-padding);
-  margin-left: 0;
-  cursor: pointer;
-  font-size: var(--button-font-size);
 }
 
-.select-middle {
-  border: 1px solid var(--top-bar-border-color);
-  border-left: none;
-  padding: var(--button-padding);
-  margin: 0;
-  cursor: pointer;
-  font-size: var(--button-font-size);
-}
-
-.selected {
+#top-bar .view-selector button[aria-pressed="true"] {
   background-color: var(--top-bar-selected-bg-color);
-  color: white;
 }
 
-.right div {
-  display: inline;
+#top-bar .view-selector button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
 }
 
 #userName {
