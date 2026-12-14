@@ -22,6 +22,33 @@ async function enter(page: Page, line: string) {
   await page.keyboard.press("Enter");
 }
 
+test("mobile Code view shows the editor without the right pane", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // The pane switcher only needs the runner's ready signal.
+  await page.context().route("**/runner/worker.js", (route) => route.fulfill({
+    contentType: "text/javascript",
+    headers: { "Cross-Origin-Embedder-Policy": "require-corp" },
+    body: 'postMessage({ type: "ready" });',
+  }));
+  await open(page, 'Console.WriteLine("Hello");');
+
+  const editor = page.locator("#editor");
+  const result = page.locator("#result-area");
+  const views = page.getByRole("navigation", { name: "Playground views" });
+  const codeButton = views.getByRole("button", { name: "Code", exact: true });
+  await expect(codeButton).toHaveAttribute("aria-pressed", "true");
+  await expect(editor).toBeVisible();
+  await expect(result).toBeHidden();
+
+  await views.getByRole("button", { name: "Console", exact: true }).click();
+  await expect(result).toBeVisible();
+  await expect(editor).toBeHidden();
+
+  await codeButton.click();
+  await expect(editor).toBeVisible();
+  await expect(result).toBeHidden();
+});
+
 test.describe("loading", () => {
   test("the loading screen stays until programs can run", async ({ page }) => {
     let release!: () => void;
