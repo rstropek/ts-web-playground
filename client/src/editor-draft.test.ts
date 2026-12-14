@@ -225,7 +225,7 @@ function loadSave(files: Files, onLoad: (names: string[]) => void, name: string)
       return new EventTarget();
     },
   });
-  mountLocalSaves(new EventTarget() as HTMLButtonElement, files, { value: "index.ts" } as HTMLSelectElement, onLoad);
+  mountLocalSaves(new EventTarget() as HTMLButtonElement, files, () => files.getFile("index.ts"), onLoad);
   loadButton.dispatchEvent(new Event("click"));
 }
 

@@ -27,6 +27,51 @@
   min-width: 0;
 }
 
+#fileNames {
+  order: 2;
+  padding: var(--button-padding);
+  border: 2px solid var(--top-bar-border-color);
+  border-radius: var(--border-radius);
+}
+
+.right :is(.select-left, .select-middle, .select-right) {
+  padding: var(--button-padding);
+  border: 1px solid var(--top-bar-border-color);
+  font-size: var(--button-font-size);
+  cursor: pointer;
+}
+
+.right .select-left {
+  border-radius: var(--border-radius) 0 0 var(--border-radius);
+}
+
+.right :is(.select-middle, .select-right) {
+  border-left: none;
+}
+
+.right .select-right {
+  border-radius: 0 var(--border-radius) var(--border-radius) 0;
+}
+
+.right .selected {
+  background-color: var(--top-bar-selected-bg-color);
+}
+
+@media (max-width: 767px) {
+  #content {
+    display: block;
+  }
+
+  #app-container[data-active-view="code"] #result-area {
+    display: none;
+  }
+
+  #fileNames {
+    min-width: 0;
+    width: min(30vw, 140px);
+  }
+}
+
 #top-bar button:disabled {
   cursor: default;
   opacity: 0.7;

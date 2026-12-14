@@ -133,7 +133,7 @@ function mountExercise(
 ): Promise<void> {
   const files = new Files(exercise);
   const draft = mountEditorDraft(files, exerciseUrl, user === null ? null : user?.userId, element("draft-status"));
-  mountLocalSaves(localSaves, files, fileNames, draft.clear, STORAGE_NAMESPACE);
+  mountLocalSaves(localSaves, files, () => files.getFile(fileNames.value), draft.clear, STORAGE_NAMESPACE);
 
   document.title = `${exercise.title} - C# Playground`;
   element("title").textContent = exercise.title;

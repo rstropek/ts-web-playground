@@ -2,6 +2,7 @@ import * as monaco from "monaco-editor";
 import "./editor";
 import { fetchExerciseResource, getExerciseUrlFromQueryString, loadExercise, normalizeSampleSolution, type Exercise } from "./exercise";
 import { Files } from "./files";
+import { mountFileSelector } from "./file-selector";
 import { mountEditorDraft } from "./editor-draft";
 import { mountLocalSaves } from "./local-saves";
 import Split from "split.js";
@@ -22,18 +23,9 @@ const save = document.getElementById("save")! as HTMLButtonElement;
 const backButton = document.getElementById("back")! as HTMLButtonElement;
 const loadSolution = document.getElementById("loadSolution")! as HTMLButtonElement;
 const iframe = document.getElementById("result-frame")! as HTMLIFrameElement;
-const fileNames = document.getElementById("fileNames")! as HTMLSelectElement;
+const fileSelector = document.getElementById("file-selector")!;
 const output = document.getElementById("output-content")! as HTMLPreElement;
 const userName = document.getElementById("userName")! as HTMLDivElement;
-const resultSelector = document.getElementById(
-  "result-selector"
-)! as HTMLDivElement;
-const specSelector = document.getElementById(
-  "spec-selector"
-)! as HTMLDivElement;
-const agentSelector = document.getElementById(
-  "agent-selector"
-)! as HTMLDivElement;
 const spec = document.getElementById("spec")! as HTMLDivElement;
 const title = document.getElementById("title")! as HTMLDivElement;
 const message = document.getElementById("message")! as HTMLDialogElement;
@@ -41,27 +33,18 @@ const clearButton = document.getElementById("output-clear")! as HTMLButtonElemen
 const localSaves = document.getElementById("localSaves")! as HTMLButtonElement;
 const downloadButton = document.getElementById("download")! as HTMLButtonElement;
 const appContainer = document.getElementById("app-container")! as HTMLDivElement;
-const codeViewButton = document.getElementById(
-  "code-view-button"
-)! as HTMLButtonElement;
-const resultViewButton = document.getElementById(
-  "result-view-button"
-)! as HTMLButtonElement;
-const specViewButton = document.getElementById(
-  "spec-view-button"
-)! as HTMLButtonElement;
-const agentViewButton = document.getElementById(
-  "agent-view-button"
-)! as HTMLButtonElement;
+const viewButtons = [...document.querySelectorAll<HTMLButtonElement>("button[data-view]")];
+const hideConsoleButton = document.querySelector<HTMLButtonElement>("#hide-console")!;
+const showConsoleButton = document.querySelector<HTMLButtonElement>("#show-console")!;
 
 const debugEnviroment = false;
 
 let monacoEditor: monaco.editor.IStandaloneCodeEditor;
 
-type ActiveView = "code" | "result" | "spec" | "agent";
+type ActiveView = "result" | "spec" | "agent" | "none";
 
 const narrowScreen = window.matchMedia("(max-width: 767px)");
-let activeView: ActiveView = narrowScreen.matches ? "code" : "result";
+let activeView: ActiveView = narrowScreen.matches ? "none" : "result";
 
 function requestEditorLayout() {
   requestAnimationFrame(() => {
@@ -73,39 +56,37 @@ function setActiveView(view: ActiveView) {
   activeView = view;
   appContainer.dataset.activeView = activeView;
 
-  codeViewButton.setAttribute("aria-pressed", String(view === "code"));
-  resultViewButton.setAttribute("aria-pressed", String(view === "result"));
-  specViewButton.setAttribute("aria-pressed", String(view === "spec"));
-  agentViewButton.setAttribute("aria-pressed", String(view === "agent"));
-
-  // Code is only a separate view on narrow screens. On desktop, the right
-  // pane continues to show Result until Spec is selected.
-  resultSelector.classList.toggle("selected", view === "result" || view === "code");
-  specSelector.classList.toggle("selected", view === "spec");
-  agentSelector.classList.toggle("selected", view === "agent");
-
-  if (view === "code") {
+  for (const button of viewButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === view));
+  }
+  if (view === "none") {
     requestEditorLayout();
   }
 }
 
-codeViewButton.addEventListener("click", () => setActiveView("code"));
-resultViewButton.addEventListener("click", () => setActiveView("result"));
-specViewButton.addEventListener("click", () => setActiveView("spec"));
-agentViewButton.addEventListener("click", () => setActiveView("agent"));
+for (const button of viewButtons) {
+  button.addEventListener("click", () => setActiveView(button.dataset.view as ActiveView));
+}
+
+function collapsePreview() {
+  setActiveView("none");
+  viewButtons.find(button => button.dataset.view === "none" && button.getClientRects().length)?.focus();
+}
+
+function collapseConsole() {
+  appContainer.classList.add("console-collapsed");
+  showConsoleButton.focus();
+}
+
+hideConsoleButton.addEventListener("click", collapseConsole);
+showConsoleButton.addEventListener("click", () => {
+  appContainer.classList.remove("console-collapsed");
+  hideConsoleButton.focus();
+});
 
 narrowScreen.addEventListener("change", requestEditorLayout);
 setActiveView(activeView);
 
-resultSelector.addEventListener("click", () => {
-  setActiveView("result");
-});
-specSelector.addEventListener("click", () => {
-  setActiveView("spec");
-});
-agentSelector.addEventListener("click", () => {
-  setActiveView("agent");
-});
 backButton.addEventListener("click", () => {
   window.location.href = `/main`;
 });
@@ -172,8 +153,6 @@ function mountExercise(ex1: Exercise, exerciseUrl: string, user: PlaygroundUser 
   const files = new Files(ex1);
   const draftOwner = user === null ? null : user?.userId;
   const draft = mountEditorDraft(files, exerciseUrl, draftOwner, document.getElementById("draft-status")!);
-  const initialFileName = draft.restoredFile ?? "index.ts";
-  mountLocalSaves(localSaves, files, fileNames, draft.clear);
 
   const sampleSolution = normalizeSampleSolution(ex1.sampleSolution);
   if (Object.keys(sampleSolution).length === 0) {
@@ -257,17 +236,10 @@ function mountExercise(ex1: Exercise, exerciseUrl: string, user: PlaygroundUser 
     }
   });
 
-  for (const fileName of files.getFileNames()) {
-    const option = document.createElement("option");
-    option.value = fileName;
-    option.text = fileName;
-    fileNames.appendChild(option);
-  }
-
-  const initialFile = files.getFile(initialFileName);
-  fileNames.value = initialFileName;
+  const availableFiles = files.getFileNames().map(fileName => files.getFile(fileName)!);
+  const initialFile = files.getFile(draft.restoredFile ?? "index.ts") ?? availableFiles[0];
   monacoEditor = monaco.editor.create(editor, {
-    model: initialFile!.model,
+    model: initialFile?.model ?? null,
     fontSize: getEditorFontSize(),
     automaticLayout: true,
     readOnly: !initialFile?.isEditable,
@@ -275,14 +247,11 @@ function mountExercise(ex1: Exercise, exerciseUrl: string, user: PlaygroundUser 
   onEditorFontSizeChange((fontSize) => monacoEditor.updateOptions({ fontSize }));
   mountAgentView(createAgentTools(files, monaco, ex1.descriptionMd), monaco, user === null);
 
-  fileNames.addEventListener("change", function () {
-    const fileName = fileNames.value;
-    const model = files.getFile(fileName)!.model;
-    monacoEditor.setModel(model);
-    monacoEditor.updateOptions({
-      readOnly: !files.getFile(fileName)!.isEditable,
-    });
+  const getActiveFile = mountFileSelector(fileSelector, availableFiles, initialFile, (file) => {
+    monacoEditor.setModel(file.model);
+    monacoEditor.updateOptions({ readOnly: !file.isEditable });
   });
+  mountLocalSaves(localSaves, files, getActiveFile, draft.clear);
 
   // Add custom monaco editor commands
   monacoEditor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
@@ -301,14 +270,51 @@ function mountExercise(ex1: Exercise, exerciseUrl: string, user: PlaygroundUser 
     const { blobUrl, errorOutput } = await compile(files);
     compilerError(errorOutput);
     iframe.src = blobUrl;
-    setActiveView("result");
+    if (activeView !== "none" || narrowScreen.matches) {
+      setActiveView("result");
+    }
   }
 
-  Split(["#editor", "#result-area"], { direction: "horizontal" });
-  Split(["#result", "#output"], {
-    direction: "vertical",
-    minSize: [10, 10],
-    sizes: [80, 20],
+  mountCollapsibleSplit(editor, document.getElementById("result-area")!, "horizontal", collapsePreview);
+  mountCollapsibleSplit(document.getElementById("result")!, output.parentElement!, "vertical", collapseConsole, [80, 20]);
+}
+
+function mountCollapsibleSplit(
+  first: HTMLElement,
+  collapsible: HTMLElement,
+  direction: "horizontal" | "vertical",
+  collapse: () => void,
+  sizes?: number[],
+) {
+  const horizontal = direction === "horizontal";
+  const collapseSize = 32;
+  const dimension = horizontal ? "width" : "height";
+  let sizesBeforeDrag: number[];
+  let snappedClosed = false;
+  const split = Split([first, collapsible], {
+    direction,
+    sizes,
+    gutterSize: Number.parseFloat(getComputedStyle(appContainer).getPropertyValue("--split-gutter-size")),
+    minSize: [horizontal ? 100 : 32, collapseSize],
+    snapOffset: [30, 8],
+    onDragStart(currentSizes) {
+      sizesBeforeDrag = currentSizes;
+      snappedClosed = false;
+    },
+    onDrag(currentSizes) {
+      if (snappedClosed || currentSizes[1] >= sizesBeforeDrag[1]) return;
+
+      if (collapsible.getBoundingClientRect()[dimension] <= collapseSize + 1) {
+        snappedClosed = true;
+        collapse();
+      }
+    },
+    onDragEnd() {
+      if (snappedClosed) {
+        // Split.js can keep writing sizes until release, even with the pane hidden.
+        split.setSizes(sizesBeforeDrag);
+      }
+    },
   });
 }
 
