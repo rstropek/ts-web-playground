@@ -1,0 +1,78 @@
+title: "Water Tanks"
+descriptionMd: |
+  # Water Tanks
+
+  Draw two rectangular tanks and two arrow buttons. Each tank starts with 50 units of water. Click `>` to move 10 units to the right or `<` to move 10 units to the left. Can you empty one tank without spilling a drop?
+
+  ![Water moving between the two tanks as the arrow buttons are clicked](https://github.com/rstropek/ts-web-playground/blob/main/exercises/0030-Conditions/water-tanks.gif?raw=true)
+
+  ## Step 1 - Draw the Tanks and Buttons
+
+  In `setup`, draw the following rectangles. The coordinates give the top-left corner of each rectangle.
+
+  | Rectangle  | x   | y   | Width | Height |
+  | ---------- | --- | --- | ----- | ------ |
+  | Left tank  | 20  | 20  | 120   | 200    |
+  | Right tank | 260 | 20  | 120   | 200    |
+  | `>` button | 170 | 50  | 60    | 60     |
+  | `<` button | 170 | 130 | 60    | 60     |
+
+  - Fill the bottom half of each tank with blue water. Draw a dark outline around each tank.
+  - Center the amount of water below each tank.
+  - Draw the buttons in light gray and center the arrow symbols on them using `text`.
+
+  ## Step 2 - Move the Water
+
+  In `mouseClicked`, use `if` statements and `&&` to check whether the mouse is inside a button. Check both `mouseX` and `mouseY`.
+
+  - Clicking `>` takes 10 units from the left tank and adds them to the right tank.
+  - Clicking `<` takes 10 units from the right tank and adds them to the left tank.
+  - Clicking anywhere else leaves both amounts unchanged.
+
+  Update the numbers below the tanks. For example, after two clicks on `>` and one on `<`, the numbers should be 40 and 60.
+
+  **Hint:** The two amounts always add up to 100. If you remember the amount in the left tank between clicks, how can you calculate the amount in the right tank?
+
+  ## Step 3 - Draw the New Water Levels
+
+  Redraw the water after each click. Each tank holds 100 units and is 200 pixels tall, so each unit of water takes up 2 pixels of height.
+
+  **Hint:** The bottom of the water always stays at y = 220. As the water rises, what happens to the y coordinate of its top edge? Remember to erase the old water and numbers before drawing the new ones.
+
+  ## Step 4 - Stop at Empty
+
+  Use `if` to prevent a transfer when the tank you are taking water from is empty.
+
+  Test your program by clicking `>` six times from the starting position. The fifth click should leave 0 units on the left and 100 on the right. The sixth click should do nothing. Now click `<` to move 10 units back. Test the other direction, too.
+
+sampleSolution: "https://raw.githubusercontent.com/rstropek/ts-web-playground/refs/heads/main/exercises/0030-Conditions/water-tanks.ts"
+files:
+  "index.ts":
+    content: |
+      function setup() {
+          createCanvas(400, 280);
+          background("white");
+          textAlign(CENTER, CENTER);
+
+          // <<< Draw the tanks, water, amounts and buttons here
+      }
+
+      function mouseClicked() {
+          // <<< Check the click, move the water and update the drawing here
+      }
+    isEditable: true
+  "index.html":
+    content: |
+      <!DOCTYPE html>
+      <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+          <script src="{{p5Source}}"></script>
+          {{topScripts}}
+          </head>
+        <body>
+          {{bodyScripts}}
+        </body>
+      </html>
+    isEditable: false
