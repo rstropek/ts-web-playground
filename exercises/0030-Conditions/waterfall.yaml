@@ -112,7 +112,6 @@ descriptionMd: |
 files:
   "index.ts":
     content: |
-      let started: boolean = false;
       // <<< Declare your variables here
 
       function setup() {
@@ -126,16 +125,7 @@ files:
       }
 
       function mouseClicked() {
-          if (!started) {
-              // The first click only starts the game.
-              started = true;
-          } else {
-              // <<< Check the click and move the water here
-          }
-
-          background("white");
-
-          // <<< Draw the tanks, water, amounts and buttons here
+          // <<< Add your code here
       }
     isEditable: true
   "index.html":
