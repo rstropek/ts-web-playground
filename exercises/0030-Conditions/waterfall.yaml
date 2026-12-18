@@ -1,0 +1,149 @@
+title: "Waterfall"
+descriptionMd: |
+  # Waterfall (EN)
+
+  Can you get all 100 units of water from the top tank to the bottom tank? Water can only flow downhill, one level at a time. Each `V` button moves 10 units.
+
+  ![Two V buttons move water from the top tank to the middle tank and then to the bottom tank](https://github.com/rstropek/ts-web-playground/blob/main/exercises/0030-Conditions/waterfall.gif?raw=true)
+
+  ## Step 1 - Draw the Waterfall
+
+  In `draw`, use `rect` to draw three tanks and two buttons. The coordinates give the top-left corner of each rectangle.
+
+  | Rectangle        | x   | y   | Width | Height |
+  | ---------------- | --- | --- | ----- | ------ |
+  | Top tank         | 20  | 20  | 100   | 100    |
+  | Upper `V` button | 140 | 80  | 50    | 50     |
+  | Middle tank      | 150 | 150 | 100   | 100    |
+  | Lower `V` button | 270 | 210 | 50    | 50     |
+  | Bottom tank      | 280 | 280 | 100   | 100    |
+
+  - Draw a dark outline around each tank. Fill the top tank with blue water and leave the other two empty.
+  - Use `text` to show the amount below each tank. Start with 100, 0 and 0.
+  - Draw both buttons in light gray and center a `V` on each one.
+
+  The starter code runs `draw` once at the start. The call to `redraw()` in `mouseClicked` runs it again after each click.
+
+  ## Step 2 - Move the Water
+
+  Store the three amounts in variables that remember their values between clicks. In `mouseClicked`, use `if` statements and `&&` to check both `mouseX` and `mouseY`.
+
+  - The upper button moves 10 units from the top tank to the middle tank.
+  - The lower button moves 10 units from the middle tank to the bottom tank.
+  - Ignore clicks outside the buttons. If the tank supplying the water is empty, the click must also do nothing.
+
+  Use your variables to display the new amounts. The three numbers must always add up to 100.
+
+  ## Step 3 - Draw the Water Levels
+
+  Draw the water in each tank as a blue rectangle. Each unit of water is one pixel high. The bottom of the water stays fixed as the level changes.
+
+  **Hint:** The middle tank ends at y = 250. With 30 units of water, the blue rectangle starts at y = 220. Where should it start with 40 units?
+
+  ## Step 4 - Test Your Waterfall
+
+  Start with a full top tank and try these clicks in order.
+
+  | Click              | Top | Middle | Bottom |
+  | ------------------ | --- | ------ | ------ |
+  | Lower button       | 100 | 0      | 0      |
+  | Upper button twice | 80  | 20     | 0      |
+  | Lower button       | 80  | 10     | 10     |
+  | Inside a tank      | 80  | 10     | 10     |
+
+  Now move all the water to the bottom tank. What happens when you click either button again?
+
+  ---
+
+  # Wasserfall (DE)
+
+  Schaffst du es, alle 100 Einheiten Wasser vom oberen in den unteren Tank zu bringen? Das Wasser kann immer nur eine Stufe nach unten fließen. Mit jedem Klick auf einen der beiden `V`-Buttons bewegst du 10 Einheiten Wasser.
+
+  ![Mit den beiden V-Buttons fließt das Wasser vom oberen in den mittleren und dann in den unteren Tank](https://github.com/rstropek/ts-web-playground/blob/main/exercises/0030-Conditions/waterfall.gif?raw=true)
+
+  ## Schritt 1 - Zeichne den Wasserfall
+
+  Zeichne in `draw` mit `rect` drei Tanks und zwei Buttons. Die Koordinaten geben jeweils die linke obere Ecke des Rechtecks an.
+
+  | Rechteck           | x   | y   | Breite | Höhe |
+  | ------------------ | --- | --- | ------ | ---- |
+  | Oberer Tank        | 20  | 20  | 100    | 100  |
+  | Oberer `V`-Button  | 140 | 80  | 50     | 50   |
+  | Mittlerer Tank     | 150 | 150 | 100    | 100  |
+  | Unterer `V`-Button | 270 | 210 | 50     | 50   |
+  | Unterer Tank       | 280 | 280 | 100    | 100  |
+
+  - Zeichne jeden Tank mit einem dunklen Rand. Fülle den oberen Tank mit blauem Wasser und lass die beiden anderen leer.
+  - Zeige mit `text` unter jedem Tank die Wassermenge an. Die Startwerte sind von oben nach unten 100, 0 und 0.
+  - Zeichne beide Buttons hellgrau und setze jeweils ein `V` in die Mitte.
+
+  Der vorgegebene Code führt `draw` beim Start einmal aus. Der Aufruf von `redraw()` in `mouseClicked` sorgt dafür, dass `draw` nach jedem Klick erneut ausgeführt wird.
+
+  ## Schritt 2 - Lass das Wasser fließen
+
+  Speichere die drei Wassermengen in Variablen, die ihre Werte zwischen den Klicks behalten. Prüfe in `mouseClicked` mit `if` und `&&` sowohl `mouseX` als auch `mouseY`.
+
+  - Beim Klick auf den oberen Button fließen 10 Einheiten vom oberen in den mittleren Tank.
+  - Beim Klick auf den unteren Button fließen 10 Einheiten vom mittleren in den unteren Tank.
+  - Ignoriere Klicks außerhalb der Buttons. Ist der Tank, aus dem das Wasser fließen soll, leer, darf sich ebenfalls nichts ändern.
+
+  Zeige die neuen Wassermengen mithilfe deiner Variablen an. Die Summe der drei Zahlen muss immer 100 ergeben.
+
+  ## Schritt 3 - Zeichne die Wasserstände
+
+  Zeichne das Wasser in jedem Tank als blaues Rechteck. Jede Einheit Wasser entspricht einem Pixel Höhe. Die Unterkante des Rechtecks bleibt immer am Boden des Tanks.
+
+  **Tipp:** Der Boden des mittleren Tanks liegt bei y = 250. Bei 30 Einheiten Wasser beginnt das blaue Rechteck bei y = 220. Wo beginnt es bei 40 Einheiten?
+
+  ## Schritt 4 - Teste deinen Wasserfall
+
+  Starte mit vollem oberen Tank und führe die folgenden Klicks der Reihe nach aus.
+
+  | Klick                         | Oben | Mitte | Unten |
+  | ----------------------------- | ---- | ----- | ----- |
+  | Auf den unteren Button        | 100  | 0     | 0     |
+  | Zweimal auf den oberen Button | 80   | 20    | 0     |
+  | Auf den unteren Button        | 80   | 10    | 10    |
+  | In einen Tank                 | 80   | 10    | 10    |
+
+  Lass jetzt das gesamte Wasser in den unteren Tank fließen. Was passiert, wenn du danach noch einmal auf einen der beiden Buttons klickst?
+
+#sampleSolution: "https://raw.githubusercontent.com/rstropek/ts-web-playground/refs/heads/main/exercises/0030-Conditions/waterfall.ts"
+files:
+  "index.ts":
+    content: |
+      // <<< Declare your variables here
+
+      function setup() {
+          createCanvas(400, 430);
+          textAlign(CENTER, CENTER);
+          noLoop();
+      }
+
+      function draw() {
+          background("white");
+
+          // <<< Draw the tanks, water, amounts and buttons here
+      }
+
+      function mouseClicked() {
+          // <<< Check the click and move the water here
+
+          redraw();
+      }
+    isEditable: true
+  "index.html":
+    content: |
+      <!DOCTYPE html>
+      <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+          <script src="{{p5Source}}"></script>
+          {{topScripts}}
+          </head>
+        <body>
+          {{bodyScripts}}
+        </body>
+      </html>
+    isEditable: false
