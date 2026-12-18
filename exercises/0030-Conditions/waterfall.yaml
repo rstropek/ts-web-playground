@@ -108,7 +108,7 @@ descriptionMd: |
 
   Lass jetzt das gesamte Wasser in den unteren Tank fließen. Was passiert, wenn du danach noch einmal auf einen der beiden Buttons klickst?
 
-#sampleSolution: "https://raw.githubusercontent.com/rstropek/ts-web-playground/refs/heads/main/exercises/0030-Conditions/waterfall.ts"
+sampleSolution: "https://raw.githubusercontent.com/rstropek/ts-web-playground/refs/heads/main/exercises/0030-Conditions/waterfall.ts"
 files:
   "index.ts":
     content: |
