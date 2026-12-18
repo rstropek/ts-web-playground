@@ -8,7 +8,7 @@ descriptionMd: |
 
   ## Step 1 - Draw the Waterfall
 
-  In `draw`, use `rect` to draw three tanks and two buttons. The coordinates give the top-left corner of each rectangle.
+  In `mouseClicked`, use `rect` to draw three tanks and two buttons. The coordinates give the top-left corner of each rectangle.
 
   | Rectangle        | x   | y   | Width | Height |
   | ---------------- | --- | --- | ----- | ------ |
@@ -22,7 +22,7 @@ descriptionMd: |
   - Use `text` to show the amount below each tank. Start with 100, 0 and 0.
   - Draw both buttons in light gray and center a `V` on each one.
 
-  The starter code runs `draw` once at the start. The call to `redraw()` in `mouseClicked` runs it again after each click.
+  The starter code shows "Click to start" at the beginning. The first click only starts the game and draws the scene. Every later click clears the canvas with `background` and draws the whole scene again, so draw everything after the `if` block that handles the clicks.
 
   ## Step 2 - Move the Water
 
@@ -63,7 +63,7 @@ descriptionMd: |
 
   ## Schritt 1 - Zeichne den Wasserfall
 
-  Zeichne in `draw` mit `rect` drei Tanks und zwei Buttons. Die Koordinaten geben jeweils die linke obere Ecke des Rechtecks an.
+  Zeichne in `mouseClicked` mit `rect` drei Tanks und zwei Buttons. Die Koordinaten geben jeweils die linke obere Ecke des Rechtecks an.
 
   | Rechteck           | x   | y   | Breite | Höhe |
   | ------------------ | --- | --- | ------ | ---- |
@@ -77,7 +77,7 @@ descriptionMd: |
   - Zeige mit `text` unter jedem Tank die Wassermenge an. Die Startwerte sind von oben nach unten 100, 0 und 0.
   - Zeichne beide Buttons hellgrau und setze jeweils ein `V` in die Mitte.
 
-  Der vorgegebene Code führt `draw` beim Start einmal aus. Der Aufruf von `redraw()` in `mouseClicked` sorgt dafür, dass `draw` nach jedem Klick erneut ausgeführt wird.
+  Der vorgegebene Code zeigt beim Start „Click to start“ an. Der erste Klick startet nur das Spiel und zeichnet die Szene. Jeder weitere Klick löscht die Zeichenfläche mit `background` und zeichnet die ganze Szene neu. Zeichne daher alles nach dem `if`-Block, der die Klicks behandelt.
 
   ## Schritt 2 - Lass das Wasser fließen
 
@@ -112,24 +112,30 @@ descriptionMd: |
 files:
   "index.ts":
     content: |
+      let started: boolean = false;
       // <<< Declare your variables here
 
       function setup() {
           createCanvas(400, 430);
-          textAlign(CENTER, CENTER);
-          noLoop();
-      }
-
-      function draw() {
           background("white");
+          textAlign(CENTER, CENTER);
 
-          // <<< Draw the tanks, water, amounts and buttons here
+          fill("midnightblue");
+          textSize(32);
+          text("Click to start", width / 2, height / 2);
       }
 
       function mouseClicked() {
-          // <<< Check the click and move the water here
+          if (!started) {
+              // The first click only starts the game.
+              started = true;
+          } else {
+              // <<< Check the click and move the water here
+          }
 
-          redraw();
+          background("white");
+
+          // <<< Draw the tanks, water, amounts and buttons here
       }
     isEditable: true
   "index.html":
